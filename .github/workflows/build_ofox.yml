@@ -173,7 +173,7 @@ jobs:
           rsync -a --exclude='.git' --exclude='.github' --exclude='ci' --exclude='assets' --exclude='README*' \
             "${GITHUB_WORKSPACE}/device_tree/" "${T}/"
 
-          python3 "${GITHUB_WORKSPACE}/device_tree/ci/trim_dtb.py" "${T}/prebuilt/Image.gz-dtb" 345
+          python3 "${GITHUB_WORKSPACE}/device_tree/ci/trim_dtb.py" "${T}/prebuilt/Image.gz-dtb" 345 || echo "WARNING: DTB trim skipped (using kernel as-is)"
           python3 "${GITHUB_WORKSPACE}/device_tree/ci/apply_ci_patches.py" "${BUILD_DIR}"
 
           ls -lh "${T}/prebuilt/Image.gz-dtb" "${T}/recovery/root/system/etc/twrp.flags"

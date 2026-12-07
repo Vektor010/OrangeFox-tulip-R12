@@ -60,8 +60,12 @@ def main() -> None:
         pos += total
 
     kept = [blob for blob, ids in dtbs if ids & keep]
-    if not kept or not any(b"E7T" in blob for blob in kept):
-        raise SystemExit("No tulip (E7T) DTB found among kept entries; leaving kernel untouched")
+    if not kept:
+        print(f"No matching msm-id {sorted(keep)} among {len(dtbs)} DTBs; leaving {path} untouched")
+        return
+    if not any(b"E7T" in blob or b"tulip" in blob.lower() for blob in kept):
+        print(f"No tulip/E7T tag in kept DTBs (total DTBs: {len(dtbs)}); leaving {path} untouched")
+        return
 
     new_data = gz + b"".join(kept)
     with open(path, "wb") as f:
