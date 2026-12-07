@@ -1,0 +1,349 @@
+name: Build OrangeFox R12.0 (tulip)
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest_branch:
+        description: "OrangeFox Manifest branch"
+        required: true
+        default: "fox_16.0"
+        type: choice
+        options:
+          - fox_16.0
+          - "14.1"
+          - "12.1"
+      build_type:
+        description: "FOX_BUILD_TYPE"
+        required: true
+        default: "Unofficial"
+        type: choice
+        options:
+          - Unofficial
+          - Beta
+      skip_fbe_decryption:
+        description: "Skip FBE decryption wall (OF_SKIP_FBE_DECRYPTION=1)"
+        required: true
+        default: true
+        type: boolean
+      create_release:
+        description: "Publish recovery image & zip to GitHub Releases"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: orangefox-tulip-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build OrangeFox (${{ inputs.manifest_branch }}) for tulip
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+
+    steps:
+      - name: Maximize runner build space
+        uses: easimon/maximize-build-space@master
+        with:
+          root-reserve-mb: 16384
+          temp-reserve-mb: 2048
+          swap-size-mb: 4096
+          remove-dotnet: "true"
+          remove-android: "true"
+          remove-haskell: "true"
+          remove-codeql: "true"
+          remove-docker-images: "true"
+
+      - name: Checkout tulip device tree
+        uses: actions/checkout@v4
+        with:
+          path: device_tree
+          fetch-depth: 1
+
+      - name: Check runner specs & install build dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo systemctl stop systemd-oomd 2>/dev/null || true
+          for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do
+            echo -900 | sudo tee "/proc/$p/oom_score_adj" >/dev/null 2>&1 || true
+          done
+
+          df -h
+          free -m
+          MEM_MB=$(free -m | awk '/^Mem:/{print $2}')
+          if [ "${MEM_MB}" -lt 12000 ]; then
+            echo "::error::Runner has ${MEM_MB} MB RAM. Make sure this repository is PUBLIC (private free runners only get 7 GB RAM)."
+            exit 1
+          fi
+
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            aria2 bc bison build-essential ccache cpio curl flex \
+            g++-multilib gcc-multilib git git-lfs gnupg gperf jq \
+            lib32z1-dev libc6-dev-i386 libelf-dev libgl1-mesa-dev \
+            libssl-dev libx11-dev libxml2 libxml2-utils lz4 lzop \
+            ninja-build pngcrush python3 python-is-python3 rsync \
+            squashfs-tools unzip xsltproc zip zlib1g-dev zstd
+          for p in libncurses5 lib32ncurses5-dev earlyoom; do
+            sudo apt-get install -y -qq "$p" || echo "optional package $p skipped"
+          done
+          sudo apt-get clean
+
+          sudo curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o /usr/local/bin/repo
+          sudo chmod 755 /usr/local/bin/repo
+          git config --global user.name "${{ github.actor }}"
+          git config --global user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git config --global color.ui false
+
+      - name: Configure zram compressed swap & earlyoom
+        shell: bash
+        run: |
+          set +e
+          if sudo modprobe zram 2>/dev/null || { sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" >/dev/null 2>&1 && sudo modprobe zram; }; then
+            DEV=$(sudo zramctl --find --size 48G --algorithm zstd 2>/dev/null || sudo zramctl --find --size 48G --algorithm lz4 2>/dev/null)
+            if [ -n "${DEV}" ]; then
+              echo 10G | sudo tee "/sys/block/$(basename "${DEV}")/mem_limit" >/dev/null 2>&1 || true
+              sudo mkswap "${DEV}" >/dev/null && sudo swapon -p 100 "${DEV}"
+              sudo sysctl -w vm.swappiness=100 vm.page-cluster=0 >/dev/null 2>&1 || true
+              echo "Active zram swap on ${DEV}"
+            fi
+          fi
+          if command -v earlyoom >/dev/null 2>&1; then
+            sudo systemctl stop earlyoom 2>/dev/null || true
+            sudo nohup earlyoom -m 1 -s 100 -r 30 -p \
+              --prefer '^(soong_build|ckati|ninja)$' \
+              --avoid '^(Runner.Listener|Runner.Worker|provjobd.*|systemd|sshd|dockerd|containerd)$' \
+              > "${GITHUB_WORKSPACE}/earlyoom.log" 2>&1 &
+          fi
+          free -m
+
+      - name: Sync OrangeFox sources
+        env:
+          MANIFEST_BRANCH: ${{ inputs.manifest_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_DIR="${GITHUB_WORKSPACE}/ofox"
+          mkdir -p "${BUILD_DIR}"
+          cd "${BUILD_DIR}"
+
+          if [ "${MANIFEST_BRANCH}" = "fox_16.0" ]; then
+            repo init --depth=1 -u https://gitlab.com/OrangeFox/manifest.git -b fox_16.0
+            for attempt in 1 2 3; do
+              if repo sync -c --no-clone-bundle --no-tags --force-sync -j8; then break; fi
+              echo "repo sync attempt ${attempt} failed, retrying..."
+              [ "${attempt}" -eq 3 ] && exit 1
+              sleep 20
+            done
+          else
+            git clone https://gitlab.com/OrangeFox/sync.git -b master sync
+            sync/orangefox_sync.sh --branch "${MANIFEST_BRANCH}" --path "${BUILD_DIR}"
+            rm -rf sync
+          fi
+
+          # Free ~35+ GB before building while keeping all checked-out sources
+          rm -rf "${BUILD_DIR}/.repo"
+          df -h "${BUILD_DIR}"
+
+      - name: Stage tulip device tree, kernel & QSEECom blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_DIR="${GITHUB_WORKSPACE}/ofox"
+          T="${BUILD_DIR}/device/xiaomi/tulip"
+          DEVSRC="${GITHUB_WORKSPACE}/devsrc"
+          DEV_SHA="d54196941157e56675cbc3f13df6e82f04c067ed"
+
+          rm -rf "${DEVSRC}" "${T}"
+          mkdir -p "${DEVSRC}" "${T}/prebuilt" "${T}/recovery"
+          git -C "${DEVSRC}" init -q
+          git -C "${DEVSRC}" fetch -q --depth 1 https://github.com/tedomi2705/fox_device_xiaomi_tulip.git "${DEV_SHA}"
+          git -C "${DEVSRC}" checkout -q FETCH_HEAD
+
+          # Copy base prebuilt kernel & crypto blobs first
+          cp -a "${DEVSRC}/prebuilt/Image.gz-dtb" "${T}/prebuilt/Image.gz-dtb"
+          cp -a "${DEVSRC}/recovery/root" "${T}/recovery/root"
+
+          # Overlay our clean fixed tulip configs, fstab & twrp.flags on top
+          rsync -a --exclude='.git' --exclude='.github' --exclude='ci' --exclude='assets' --exclude='README*' \
+            "${GITHUB_WORKSPACE}/device_tree/" "${T}/"
+
+          python3 "${GITHUB_WORKSPACE}/device_tree/ci/trim_dtb.py" "${T}/prebuilt/Image.gz-dtb" 345
+          python3 "${GITHUB_WORKSPACE}/device_tree/ci/apply_ci_patches.py" "${BUILD_DIR}"
+
+          ls -lh "${T}/prebuilt/Image.gz-dtb" "${T}/recovery/root/system/etc/twrp.flags"
+
+      - name: Build OrangeFox recovery image
+        id: build_step
+        env:
+          BUILD_TYPE: ${{ inputs.build_type }}
+          SKIP_FBE: ${{ inputs.skip_fbe_decryption }}
+        shell: bash
+        run: |
+          set -o pipefail
+          BUILD_DIR="${GITHUB_WORKSPACE}/ofox"
+          T="${BUILD_DIR}/device/xiaomi/tulip"
+          mkdir -p "${GITHUB_WORKSPACE}/tmp" "${GITHUB_WORKSPACE}/gocache" "${GITHUB_WORKSPACE}/xdg"
+
+          export TMPDIR="${GITHUB_WORKSPACE}/tmp"
+          export TEMP="${TMPDIR}"
+          export TMP="${TMPDIR}"
+          export GOCACHE="${GITHUB_WORKSPACE}/gocache"
+          export XDG_CACHE_HOME="${GITHUB_WORKSPACE}/xdg"
+          export _JAVA_OPTIONS="-Xmx4g"
+          export GOMEMLIMIT="11GiB"
+          export GOGC="25"
+          export GOMAXPROCS="2"
+          export LC_ALL="C.UTF-8"
+          export ALLOW_MISSING_DEPENDENCIES=true
+
+          export FOX_BUILD_DEVICE="tulip"
+          export FOX_BUILD_TYPE="${BUILD_TYPE}"
+          export OF_MAINTAINER="Vektor010"
+
+          if [ "${SKIP_FBE}" = "true" ]; then
+            export OF_SKIP_FBE_DECRYPTION=1
+            export FOX_VARIANT="F2FS-NoEnc"
+            echo "OF_SKIP_FBE_DECRYPTION := 1" > "${T}/ci_overrides.mk"
+          else
+            export OF_SKIP_FBE_DECRYPTION=0
+            export FOX_VARIANT="F2FS-FBEv2"
+            echo "OF_SKIP_FBE_DECRYPTION := 0" > "${T}/ci_overrides.mk"
+          fi
+
+          cd "${BUILD_DIR}"
+          set +u
+          source build/envsetup.sh
+          lunch twrp_tulip-bp2a-eng || lunch twrp_tulip-eng
+          set -u
+
+          echo "TARGET_PRODUCT=${TARGET_PRODUCT:-unset}"
+          NPROC=$(nproc)
+          JOBS=2
+          [ "${NPROC}" -ge 4 ] && JOBS=3
+
+          LOG="${GITHUB_WORKSPACE}/build.log"
+          mka -j"${JOBS}" adbd recoveryimage 2>&1 | tee "${LOG}"
+          RC=${PIPESTATUS[0]}
+
+          # Known Android 16 symlink vs real-dir recovery/root fallback
+          if [ "${RC}" -ne 0 ] && grep -q "could not make way for new symlink" "${LOG}"; then
+            echo "Retrying after removing clashing root partition symlinks..."
+            for d in vendor odm product system_ext; do
+              [ -L "out/target/product/tulip/root/${d}" ] && rm -f "out/target/product/tulip/root/${d}"
+            done
+            mka -j"${JOBS}" adbd recoveryimage 2>&1 | tee -a "${LOG}"
+            RC=${PIPESTATUS[0]}
+          fi
+
+          OUT="out/target/product/tulip"
+          if [ -d "${OUT}/recovery/root" ]; then
+            (
+              cd "${OUT}/recovery/root"
+              echo "=== top dirs ==="; du -sh ./* 2>/dev/null | sort -rh | head -15
+              echo "=== biggest files ==="; find . -type f -printf '%s %p\n' | sort -rn | head -35 | awk '{printf "%8.2f MB  %s\n", $1/1048576, $2}'
+            ) > "${GITHUB_WORKSPACE}/ramdisk_sizes.txt"
+            cat "${GITHUB_WORKSPACE}/ramdisk_sizes.txt"
+          fi
+
+          ls -lh "${OUT}"/*.img "${OUT}"/OrangeFox* 2>/dev/null || true
+          exit "${RC}"
+
+      - name: Validate size (<= 64 MiB) and collect outputs
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="${GITHUB_WORKSPACE}/ofox/out/target/product/tulip"
+          ART="${GITHUB_WORKSPACE}/artifacts"
+          mkdir -p "${ART}"
+
+          shopt -s nullglob
+          IMGS=("${OUT}"/OrangeFox-*.img)
+          ZIPS=("${OUT}"/OrangeFox-*.zip)
+          if [ "${#IMGS[@]}" -eq 0 ] && [ -f "${OUT}/recovery.img" ]; then
+            IMGS=("${OUT}/recovery.img")
+          fi
+          if [ "${#IMGS[@]}" -eq 0 ]; then
+            echo "::error::No recovery image produced"
+            exit 1
+          fi
+
+          MAIN_IMG="${IMGS[0]}"
+          SIZE=$(stat -c%s "${MAIN_IMG}")
+          echo "Built image: ${MAIN_IMG} (${SIZE} bytes)"
+          if [ "${SIZE}" -gt 67108864 ]; then
+            echo "::error::Image exceeds tulip 64 MiB (67108864 bytes) recovery partition: ${SIZE} bytes"
+            exit 1
+          fi
+
+          for f in "${IMGS[@]}" "${ZIPS[@]}" "${OUT}"/OrangeFox-*.md5; do
+            [ -f "$f" ] && cp -p "$f" "${ART}/"
+          done
+          [ -f "${ART}/recovery.img" ] || cp -p "${MAIN_IMG}" "${ART}/recovery.img"
+
+          cd "${ART}"
+          md5sum * > MD5SUMS.txt
+          IMG_NAME=$(ls -1 OrangeFox-*.img 2>/dev/null | head -n1 || echo "recovery.img")
+          ZIP_NAME=$(ls -1 OrangeFox-*.zip 2>/dev/null | head -n1 || true)
+          echo "img_size=${SIZE}" >> "${GITHUB_OUTPUT}"
+          echo "img_name=${IMG_NAME}" >> "${GITHUB_OUTPUT}"
+          echo "zip_name=${ZIP_NAME}" >> "${GITHUB_OUTPUT}"
+          echo "build_date=$(date -u +%Y%m%d-%H%M)" >> "${GITHUB_OUTPUT}"
+          ls -lh "${ART}"
+          cat MD5SUMS.txt
+
+      - name: Upload build diagnostics on failure
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics-tulip-${{ github.run_number }}
+          path: |
+            ${{ github.workspace }}/build.log
+            ${{ github.workspace }}/ramdisk_sizes.txt
+            ${{ github.workspace }}/earlyoom.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload build artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-R12-tulip-${{ inputs.manifest_branch }}-b${{ github.run_number }}
+          path: ${{ github.workspace }}/artifacts/*
+          retention-days: 14
+
+      - name: Create GitHub Release
+        if: success() && inputs.create_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ofox-r12-tulip-b${{ github.run_number }}
+          name: OrangeFox R12.0 (${{ inputs.manifest_branch }}) for tulip - Build ${{ github.run_number }}
+          body: |
+            ## OrangeFox R12.0 Unofficial for Xiaomi Redmi Note 6 Pro (`tulip`)
+
+            - **Manifest:** `${{ inputs.manifest_branch }}`
+            - **FBE Skip (`OF_SKIP_FBE_DECRYPTION`):** `${{ inputs.skip_fbe_decryption }}`
+            - **Image file:** `${{ steps.package.outputs.img_name }}` (`${{ steps.package.outputs.img_size }}` bytes / max `67108864`)
+            - **ZIP file:** `${{ steps.package.outputs.zip_name }}`
+            - **Fixes included:**
+              - F2FS + EXT4 support on `/data` and `/cache` + `/metadata` (`/dev/block/by-name/logdump`)
+              - Accurate `tulip` `cust` retrofit size (`871,366,656` bytes) & safe `twrp.flags` (no accidental wipe on `cust` / `persist` / `modem`)
+              - 1080x2280 notch statusbar alignment & fixed `Redmi Note 6 Pro` model identity
+              - Trimmed `4.19` kernel DTBs (`msm-id 345` `E7T`) to fit the 64 MiB recovery limit
+
+            ### Safe Test First (does not overwrite your current recovery)
+            ```bash
+            fastboot boot recovery.img
+            ```
+            ### Permanent Flash (once verified)
+            ```bash
+            fastboot flash recovery recovery.img
+            ```
+            *(For `bouquet` ROM ZIPs failing with `Error 1: cust size is too small`, patch the ROM ZIP with [bouquet-dynamic-partitions-fix](https://github.com/Vektor010/bouquet-dynamic-partitions-fix).)*
+          files: ${{ github.workspace }}/artifacts/*

@@ -1,0 +1,13 @@
+#
+# System properties for Xiaomi Redmi Note 6 Pro (tulip)
+#
+ro.product.device=tulip
+ro.product.model=Redmi Note 6 Pro
+ro.product.brand=Xiaomi
+ro.product.manufacturer=Xiaomi
+ro.product.name=tulip
+ro.product.board=sdm660
+ro.board.platform=sdm660
+sys.usb.controller=a800000.dwc3
+sys.usb.rndis.func.name=rndis_bam
+sys.usb.rmnet.func.name=rmnet_bam

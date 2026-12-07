@@ -1,0 +1,7 @@
+ci_overrides.mk
+*.img
+*.zip
+*.log
+__pycache__/
+*.pyc
+.DS_Store
