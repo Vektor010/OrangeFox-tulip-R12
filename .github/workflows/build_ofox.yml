@@ -196,9 +196,9 @@ jobs:
           export GOCACHE="${GITHUB_WORKSPACE}/gocache"
           export XDG_CACHE_HOME="${GITHUB_WORKSPACE}/xdg"
           export _JAVA_OPTIONS="-Xmx4g"
-          export GOMEMLIMIT="11GiB"
-          export GOGC="25"
-          export GOMAXPROCS="2"
+          export GOMEMLIMIT="13GiB"
+          export GOGC="50"
+          export GOMAXPROCS="4"
           export LC_ALL="C.UTF-8"
           export ALLOW_MISSING_DEPENDENCIES=true
 
@@ -223,11 +223,10 @@ jobs:
           set -u
 
           echo "TARGET_PRODUCT=${TARGET_PRODUCT:-unset}"
-          NPROC=$(nproc)
-          JOBS=2
-          [ "${NPROC}" -ge 4 ] && JOBS=3
+          JOBS=$(nproc)
 
           LOG="${GITHUB_WORKSPACE}/build.log"
+          set +e
           mka -j"${JOBS}" adbd recoveryimage 2>&1 | tee "${LOG}"
           RC=${PIPESTATUS[0]}
 
@@ -244,11 +243,12 @@ jobs:
           OUT="out/target/product/tulip"
           if [ -d "${OUT}/recovery/root" ]; then
             (
+              set +e +o pipefail
               cd "${OUT}/recovery/root"
-              echo "=== top dirs ==="; du -sh ./* 2>/dev/null | sort -rh | head -15
-              echo "=== biggest files ==="; find . -type f -printf '%s %p\n' | sort -rn | head -35 | awk '{printf "%8.2f MB  %s\n", $1/1048576, $2}'
-            ) > "${GITHUB_WORKSPACE}/ramdisk_sizes.txt"
-            cat "${GITHUB_WORKSPACE}/ramdisk_sizes.txt"
+              echo "=== top dirs ==="; du -sh ./* 2>/dev/null | sort -rh | head -15 || true
+              echo "=== biggest files ==="; find . -type f -printf '%s %p\n' 2>/dev/null | sort -rn | head -35 | awk '{printf "%8.2f MB  %s\n", $1/1048576, $2}' || true
+            ) > "${GITHUB_WORKSPACE}/ramdisk_sizes.txt" 2>&1 || true
+            cat "${GITHUB_WORKSPACE}/ramdisk_sizes.txt" || true
           fi
 
           ls -lh "${OUT}"/*.img "${OUT}"/OrangeFox* 2>/dev/null || true
