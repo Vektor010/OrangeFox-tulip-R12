@@ -210,16 +210,27 @@ def patch_maintainer_avatar_and_credits(build_dir: pathlib.Path) -> None:
         print("Warning: credits.txt not found under bootable/recovery or vendor/recovery")
     for credits_txt in credits_candidates:
         orig = credits_txt.read_text(encoding="utf-8", errors="ignore")
-        marker = "Maintainer: Skylake159"
+        marker = "ORANGEFOX RECOVERY R12.0  [TULIP]"
         if marker not in orig:
             header = (
-                "Xiaomi Redmi Note 6 Pro (tulip) - OrangeFox R12.0 (A17 Kernel)\n"
-                "Maintainer: Skylake159 (Vektor010)\n"
-                "Repo: https://github.com/Vektor010/OrangeFox-tulip-R12\n"
-                "GitHub: https://github.com/Vektor010\n"
-                "Telegram: https://t.me/skylake159\n"
-                "Channel: https://t.me/nexcorepc\n"
-                "\n----------------------------------------\n\n"
+                "========================================\n"
+                "   ORANGEFOX RECOVERY R12.0  [TULIP]\n"
+                "   Xiaomi Redmi Note 6 Pro (SDM636)\n"
+                "========================================\n\n"
+                "[ MAINTAINER & AUTHOR ]\n"
+                "  Maintainer  : Skylake159\n"
+                "  GitHub      : https://github.com/Vektor010\n"
+                "  Repository  : Vektor010/OrangeFox-tulip-R12\n\n"
+                "[ COMMUNITY & SUPPORT ]\n"
+                "  Telegram    : https://t.me/skylake159\n"
+                "  Channel     : https://t.me/nexcorepc\n"
+                "  Donate      : https://www.donationalerts.com/r/nexcorepc\n\n"
+                "[ BUILD HIGHLIGHTS ]\n"
+                "  * Android 17 Kernel & Retrofitted Dynamic Partitions\n"
+                "  * FBEv2 Decryption (Android 12 to 17)\n"
+                "  * Fastbootd & Safe Dynamic GSI Flashing\n"
+                "  * Cust Protection (Pre-flash & Wipe Guard)\n\n"
+                "========================================\n\n"
             )
             credits_txt.write_text(header + orig, encoding="utf-8")
             print(f"Prepended Skylake159 maintainer info to {credits_txt}")
