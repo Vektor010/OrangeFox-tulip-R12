@@ -292,18 +292,18 @@ jobs:
             exit 1
           fi
 
-          python3 - "${MAIN_IMG}" <<'PYEOF'
-import struct, sys
-data = open(sys.argv[1], "rb").read(2048)
-magic, ksize, kaddr, rsize, raddr, ssize, saddr, tags, pagesize, hdr_ver, os_ver = struct.unpack("<8s10I", data[:48])
-cmdline = data[64:576].split(b"\x00", 1)[0].decode("ascii", "replace")
-print(f"Boot header: magic={magic!r} kernel={ksize} ramdisk_gz={rsize} pagesize={pagesize} hdr_ver={hdr_ver}")
-print(f"Cmdline ({len(cmdline)} chars): {cmdline}")
-if rsize > 34603008:
-    raise SystemExit(f"ERROR: compressed ramdisk {rsize} exceeds tulip safe 33 MiB boot limit (34603008)")
-if len(cmdline) >= 512:
-    raise SystemExit(f"ERROR: cmdline length {len(cmdline)} reaches 512 byte header limit")
-PYEOF
+          python3 -c '
+          import struct, sys
+          data = open(sys.argv[1], "rb").read(2048)
+          magic, ksize, kaddr, rsize, raddr, ssize, saddr, tags, pagesize, hdr_ver, os_ver = struct.unpack("<8s10I", data[:48])
+          cmdline = data[64:576].split(b"\x00", 1)[0].decode("ascii", "replace")
+          print(f"Boot header: magic={magic!r} kernel={ksize} ramdisk_gz={rsize} pagesize={pagesize} hdr_ver={hdr_ver}")
+          print(f"Cmdline ({len(cmdline)} chars): {cmdline}")
+          if rsize > 34603008:
+              raise SystemExit(f"ERROR: compressed ramdisk {rsize} exceeds tulip safe 33 MiB boot limit (34603008)")
+          if len(cmdline) >= 512:
+              raise SystemExit(f"ERROR: cmdline length {len(cmdline)} reaches 512 byte header limit")
+          ' "${MAIN_IMG}"
 
           for f in "${IMGS[@]}" "${ZIPS[@]}" "${OUT}"/OrangeFox-*.md5; do
             [ -f "$f" ] && cp -p "$f" "${ART}/"
