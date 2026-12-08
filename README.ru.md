@@ -4,12 +4,12 @@
   <img src="assets/branding/hero_orangefox_r12.jpg" width="820" alt="OrangeFox R12 · Redmi Note 6 Pro (tulip) · Android 17 + дешифрование FBEv2"/>
 </a>
 
-# 🔓 OrangeFox R12.0 (tulip) · Шифрование FBEv2 РАБОТАЕТ (Android 12–17)!
+# 🔓 OrangeFox R12.0 (tulip) · Шифрование FBEv2 РАБОТАЕТ! (Проверено на Android 17)
 
-**Рабочее автодешифрование `/data` (A12–A17) · Ядро A17 4.19.325 · Динамические разделы и прошивка GSI (`fastbootd`)**
+**TWRP / OrangeFox Recovery для Xiaomi Redmi Note 6 Pro (`tulip`) · Дешифрование `/data` (`FBEv2`) · Ядро A17 4.19.325 · Динамика и GSI (`fastbootd`)**
 
-[![FBEv2](https://img.shields.io/badge/FBEv2_Дешифрование-РАБОТАЕТ_(A12--A17)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#decryption)
-[![Release](https://img.shields.io/badge/Релиз-R12.0--A17-00F0FF?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
+[![FBEv2](https://img.shields.io/badge/FBEv2_Дешифрование-ПРОВЕРЕНО_(Android_17)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#decryption)
+[![Release](https://img.shields.io/badge/Unofficial_Release-R12.0--A17-00F0FF?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
 [![Maintainer](https://img.shields.io/badge/Maintainer-Skylake159-F59E0B?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010)
 [![Actions](https://img.shields.io/badge/CI-GitHub_Actions_%2B_ccache-8B5CF6?style=flat-square&logo=githubactions&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/actions)
 [![Donate](https://img.shields.io/badge/Поддержать-DonationAlerts-FF6B00?style=flat-square&logo=ko-fi&logoColor=FFFFFF)](https://www.donationalerts.com/r/nexcorepc)
@@ -27,13 +27,14 @@
 <a id="toc"></a>
 ## 📋 Содержание
 
-- [Рабочее дешифрование FBEv2 (Android 12–17)](#-рабочее-дешифрование-fbev2-android-1217)
+- [Рабочее дешифрование FBEv2 (статус проверки)](#decryption)
 - [Как мы починили шифрование (разбор под капотом)](#how-decryption-fixed)
 - [Подробная инструкция по прошивке GSI (TWRP и `fastbootd`)](#gsi-guide)
 - [Безопасная проверка и прошивка рекавери](#flash-guide)
 - [Ядро A17 и аппаратный аудит](#kernel-a17)
 - [Полный список исправлений](#fixes)
 - [Безопасность разделов и форматирование](#partitions)
+- [Важно для владельцев Redmi Note 5 Pro (`whyred`) и `bouquet`](#whyred)
 - [Облачная сборка и persistent cache](#cloud-build)
 - [Автор сборки, донат и связанные проекты](#author)
 - [GitHub-теги (Topics)](#topics)
@@ -41,14 +42,19 @@
 ---
 
 <a id="decryption"></a>
-## 🔓 Рабочее дешифрование FBEv2 (Android 12–17)
+## 🔓 Рабочее дешифрование FBEv2 (реальный статус проверки)
 
 **Автоматическое дешифрование `/data` и внутренней памяти `/data/media/0` теперь работает прямо «из коробки» и проверено на реальном Xiaomi Redmi Note 6 Pro (`tulip`) с зашифрованным Android 17!**
 
 - **`twrp.decrypt.done=true` и `twrp.all.users.decrypted=true`** при чистом холодном старте рекавери, без единой ручной команды.
 - **Сохранение настроек и полный MTP:** папка `/sdcard/Fox`, настройки OrangeFox, логи и бэкапы сохраняются на шифрованных прошивках, а внутренняя память сразу видна по MTP (`Xiaomi / Redmi Note 6 Pro`).
 - **0 ошибок в `/tmp/recovery.log`:** все 5 системных криптослужб (`hwservicemanager`, `keystore2`, `qseecomd`, `android.hardware.keymaster@3.0-service`, `android.hardware.gatekeeper@1.0-service`) стартуют автоматически в штатном порядке.
-- *(Примечание: автодешифрование при штатном шифровании проверено на зашифрованной Android 17 `InfinityX`; также в `system/vold` интегрированы `Keystore2 SQLite snapshot` и `fscrypt_reload_de_keys` для работы с защитой экрана.)*
+
+| Сценарий шифрования | Статус проверки | Подробности |
+| :--- | :--- | :--- |
+| **Android 17 (`InfinityX`, SDK 36), штатное шифрование** | 🟢 **ПРОВЕРЕНО** | Проверено вживую на `tulip` (`aes-256-xts` / `aes-256-cts:v2`, холодный старт с флешки и через `fastboot boot`, `/data/media/0` открыт) |
+| **Блокировка PIN / графический ключ / пароль (`synthetic password`)** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Патчи `KeystoreInfo::backupDatabase` (`sqlite3_backup`) и `fscrypt_reload_de_keys` вшиты в сборку, ожидается проверка на устройстве с паролем |
+| **Шифрованные прошивки Android 12 / 13 / 14 / 15 / 16** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Используется та же база QTI `keymaster@3.0` + `FBEv2` + защита от понижения SPL в `prepdecrypt.sh`, но на A12–A16 пока не тестировалось |
 
 <div align="center">
 
@@ -127,7 +133,7 @@ fastboot reboot recovery
 <a id="flash-guide"></a>
 ## ⚡ Безопасная проверка и прошивка рекавери
 
-> **Всегда качайте актуальный билд по официальной ссылке:** [`https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
+> **Всегда качайте актуальный билд по ссылке релиза:** [`https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
 
 ### Безопасный тест без перезаписи (в ОЗУ)
 
@@ -165,9 +171,9 @@ fastboot flash recovery recovery.img
 
 | Узел | Было ранее | Исправление в сборке |
 | :--- | :--- | :--- |
-| **Дешифрование FBEv2 (`A12–A17`)** | Память не расшифровывалась, настройки сбрасывались, заставка висла | Рабочие QTI `keymaster@3.0`/`gatekeeper@1.0`/`qseecomd`, системный VINTF `manifest.xml`, защита от понижения SPL в `prepdecrypt`, снимок Keystore2 и `fscrypt_reload_de_keys` |
+| **Дешифрование FBEv2 (проверено на A17)** | Память не расшифровывалась, настройки сбрасывались, заставка висла | Рабочие QTI `keymaster@3.0`/`gatekeeper@1.0`/`qseecomd`, системный VINTF `manifest.xml`, защита от понижения SPL в `prepdecrypt`, снимок Keystore2 и `fscrypt_reload_de_keys` (A12–A16 и PIN ждут проверки) |
 | **Прошивка GSI** | Риск неверного пути при записи образов | Безопасный маппинг `/system_image` → `/dev/block/mapper/system` и `/vendor_image` → `/dev/block/mapper/vendor` в [`twrp.flags`](recovery/root/system/etc/twrp.flags) + `TW_INCLUDE_FASTBOOTD := true` |
-| **Авторство, аватар и шрифт** | Светлая тема, стандартная иконка и мелкий шрифт `29px` в About | `OF_MAINTAINER := Skylake159`, тема `Black.xml` (`#000000` + `#ed6f02`), круглое фото автора, оформленный блок с DonationAlerts и увеличенный шрифт `36px` (`credits_box`) |
+| **Авторство, аватар и шрифт** | Светлая тема, стандартная иконка и старая шапка `credits` | `OF_MAINTAINER := Skylake159`, тема `Black.xml` (`#000000` + `#ed6f02`), круглое фото автора и обновлённый `/twres/credits.txt` (шрифт `36px` `credits_box` и DonationAlerts уже в `main` для следующей сборки CI) |
 | **Разблокировка свайпом** | Слайдер скрывался за 48px-зоной | Видимый свайп-бар по умолчанию (`real_gestures_enable=0`, `navbar_disable=0`) + увеличенная зона fallback-жеста (`240px`) |
 | **Сенсор (`NVT-ts`) и пробуждение** | Конфликт пробуждения экрана | Включены `TW_NO_SCREEN_BLANK := true` + `FOX_NO_BLANK_DT2W := 1` (удалён `TW_SCREEN_BLANK_ON_BOOT`) |
 | **Заряд батареи (`0%`)** | Отсутствие HAL давало `0%` и спам логов | Включён `TW_USE_LEGACY_BATTERY_SERVICES := true` с `/sys/class/power_supply/battery` |
@@ -184,11 +190,22 @@ fastboot flash recovery recovery.img
 
 ---
 
+<a id="whyred"></a>
+## ⚠️ Важно для владельцев Redmi Note 5 Pro (`whyred`) и `bouquet`
+
+> **Предупреждение о совместимости:** данная сборка OrangeFox R12.0 / TWRP предназначена **строго для Xiaomi Redmi Note 6 Pro (`tulip`)**. **Redmi Note 5 Pro (`whyred`) этим проектом НЕ поддерживается** — **НЕ прошивайте `recovery.img` от `tulip` на `whyred`**.
+
+- **Почему здесь упоминаются запросы Redmi Note 5 Pro TWRP, Redmi Note 5 Pro OrangeFox и `bouquet`?** Единые прошивки семейства **`bouquet`** (Android 15/16/17) часто собираются на общей платформе `SDM636` для `whyred` и `tulip`.
+- **Как `tulip` связан с `whyred` (`Error 1`):** внутри унифицированных ZIP-архивов `bouquet` обычно зашита разметка раздела `cust` от `whyred` (`832 MiB`) вместо точного размера `cust` у `tulip` (`871,366,656` байт), из-за чего при установке на Redmi Note 6 Pro возникает ошибка `Error 1: Block device cust size is too small`.
+- Для безопасного исправления заголовков ZIP-прошивок `bouquet` под `tulip` используйте отдельный профильный проект автора: **[`Vektor010/bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix)**.
+
+---
+
 <a id="cloud-build"></a>
 ## ☁️ Облачная сборка и persistent cache
 
 1. Откройте **[Actions → Build OrangeFox R12.0 (tulip) → Run workflow](https://github.com/Vektor010/OrangeFox-tulip-R12/actions/workflows/build_ofox.yml)**.
-2. Выберите `manifest_branch` (`fox_16.0`), `build_type` (`Unofficial`/`Beta`) и `skip_fbe_decryption` (`false` по умолчанию для работы FBEv2 на Android 12–17).
+2. Выберите `manifest_branch` (`fox_16.0`), `build_type` (`Unofficial`/`Beta`) и `skip_fbe_decryption` (`false` по умолчанию для работы FBEv2).
 3. Используется постоянный `ccache` (`-M 6G`) и `GOCACHE` со скользящими ключами `github.run_id` и безопасной очисткой в пределах `10 GiB`.
 4. При включённом `create_release` артефакты публикуются строго в тег **`R12.0-A17`**.
 
@@ -198,17 +215,17 @@ fastboot flash recovery recovery.img
 ## 👤 Автор сборки, донат и связанные проекты
 
 - **Автор (`OF_MAINTAINER`):** **`Skylake159`** (GitHub: [`Vektor010`](https://github.com/Vektor010))
-- **Официальная ссылка на релиз:** [`releases/tag/R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
+- **Последний релиз (Unofficial `R12.0-A17`):** [`releases/tag/R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
 - **Поддержать проект / Донат:** **[`donationalerts.com/r/nexcorepc`](https://www.donationalerts.com/r/nexcorepc)**
 - **Telegram:** [`@skylake159`](https://t.me/skylake159) · **Канал:** [`@nexcorepc`](https://t.me/nexcorepc)
-- **Связанный проект (`Error 1` в ZIP-прошивках `bouquet`):** [`Vektor010/bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix) (исправляет заголовок `whyred` `832 MiB` на `871,366,656` байт у `tulip`).
+- **Связанный патчер для `bouquet` / `whyred`:** [`Vektor010/bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix) (исправляет `Error 1`, вызванную геометрией `cust` от `whyred` в общих сборках `bouquet`).
 
 ---
 
 <a id="topics"></a>
 ## 🏷️ GitHub-теги (Topics)
 
-`orangefox` · `orangefox-r12` · `fox-16` · `tulip` · `redmi-note-6-pro` · `sdm636` · `fbev2` · `encryption-fix` · `dynamic-partitions` · `gsi` · `fastbootd` · `f2fs` · `android-17` · `skylake159` · `android-recovery`
+`orangefox` · `twrp` · `orangefox-r12` · `fox-16` · `tulip` · `redmi-note-6-pro` · `redmi-note-5-pro` · `whyred` · `bouquet` · `sdm636` · `fbev2` · `encryption-fix` · `dynamic-partitions` · `gsi` · `fastbootd` · `f2fs` · `skylake159` · `android-recovery` · `github-actions`
 
 ---
 
