@@ -63,7 +63,10 @@ def main() -> None:
     if not kept:
         print(f"No matching msm-id {sorted(keep)} among {len(dtbs)} DTBs; leaving {path} untouched")
         return
-    if not any(b"E7T" in blob or b"tulip" in blob.lower() for blob in kept):
+    if sys.argv[1:] and any(b"E7T" in blob or b"tulip" in blob.lower() for blob in kept):
+        e7t = [blob for blob in kept if b"E7T" in blob or b"tulip" in blob.lower()]
+        kept = e7t
+    elif not any(b"E7T" in blob or b"tulip" in blob.lower() for blob in kept):
         print(f"No tulip/E7T tag in kept DTBs (total DTBs: {len(dtbs)}); leaving {path} untouched")
         return
 

@@ -163,6 +163,28 @@ def patch_partition_safety_and_cust(build_dir: pathlib.Path) -> None:
     print("Patched bootable/recovery/partition.cpp with critical partition protection & /cust DM unmap")
 
 
+def patch_mtp_device_info(build_dir: pathlib.Path) -> None:
+    mtp_cpp = build_dir / "bootable/recovery/mtp/ffs/mtp_MtpServer.cpp"
+    if not mtp_cpp.is_file():
+        raise RuntimeError(f"Missing {mtp_cpp}")
+
+    src = mtp_cpp.read_text(encoding="utf-8")
+    old_mfg = 'property_get("ro.build.product", property, "unknown manufacturer");'
+    new_mfg = 'property_get("ro.product.manufacturer", property, "Xiaomi");'
+    old_mdl = 'property_get("ro.product.model", property, "unknown model");'
+    new_mdl = 'property_get("ro.product.model", property, "Redmi Note 6 Pro");'
+
+    if old_mfg not in src:
+        if new_mfg in src:
+            print("Already patched: mtp_MtpServer.cpp manufacturer/model")
+            return
+        raise RuntimeError("Anchor not found in mtp_MtpServer.cpp: ro.build.product")
+
+    src = src.replace(old_mfg, new_mfg, 1).replace(old_mdl, new_mdl, 1)
+    mtp_cpp.write_text(src, encoding="utf-8")
+    print("Patched bootable/recovery/mtp/ffs/mtp_MtpServer.cpp (Manufacturer=Xiaomi, Model=Redmi Note 6 Pro)")
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit(f"Usage: {sys.argv[0]} <BUILD_DIR>")
@@ -170,6 +192,7 @@ def main() -> None:
     patch_soong_env(build_dir)
     patch_black_orange_theme(build_dir)
     patch_partition_safety_and_cust(build_dir)
+    patch_mtp_device_info(build_dir)
 
 
 if __name__ == "__main__":
