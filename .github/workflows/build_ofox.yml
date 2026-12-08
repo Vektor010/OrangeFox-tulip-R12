@@ -23,7 +23,7 @@ on:
       skip_fbe_decryption:
         description: "Skip FBE decryption wall (OF_SKIP_FBE_DECRYPTION=1)"
         required: true
-        default: true
+        default: false
         type: boolean
       create_release:
         description: "Publish recovery image & zip to GitHub Releases"
@@ -506,38 +506,33 @@ jobs:
         if: success() && inputs.create_release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ofox-r12-tulip-b${{ github.run_number }}
-          name: OrangeFox R12.0 (${{ inputs.manifest_branch }}) for tulip - Build ${{ github.run_number }}
+          tag_name: R12.0-A17
+          name: OrangeFox R12.0 for Redmi Note 6 Pro (tulip) - Android 17 (FBEv2)
           body: |
-            ## OrangeFox R12.0 Unofficial for Xiaomi Redmi Note 6 Pro (`tulip`)
+            ## OrangeFox R12.0 Unofficial for Xiaomi Redmi Note 6 Pro (`tulip`) — FBEv2 Decryption Working!
 
+            - **Canonical Release URL:** [`releases/tag/R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
             - **Maintainer:** `Skylake159` ([`Vektor010`](https://github.com/Vektor010))
             - **Repository:** [`Vektor010/OrangeFox-tulip-R12`](https://github.com/Vektor010/OrangeFox-tulip-R12)
-            - **Manifest:** `${{ inputs.manifest_branch }}`
+            - **Manifest:** `${{ inputs.manifest_branch }}` · **Build:** `#${{ github.run_number }}`
             - **FBE Skip (`OF_SKIP_FBE_DECRYPTION`):** `${{ inputs.skip_fbe_decryption }}`
             - **Image file:** `${{ steps.package.outputs.img_name }}` (`${{ steps.package.outputs.img_size }}` bytes / max `67108864`)
             - **ZIP file:** `${{ steps.package.outputs.zip_name }}`
-            - **Fixes included:**
-              - Bundled live A17 kernel (`4.19.325-cip136-st20-SouthWest-NG-0.23.0`, trimmed to `E7T` `tulip` DTB)
-              - Black (`#000000`) + Orange (`#ed6f02`) default theme, custom circular `Skylake159` About avatar & `@skylake159` credits
-              - Visible Lockscreen **Swipe-to-Unlock** slider enabled by default (`real_gestures_enable=0`) + enlarged fallback gesture hitbox (`240px`)
-              - Fixed `NVT-ts` touchscreen wake/blanking (`FOX_NO_BLANK_DT2W`, removed `TW_SCREEN_BLANK_ON_BOOT`)
-              - Legacy battery service (`TW_USE_LEGACY_BATTERY_SERVICES`, `/sys/class/power_supply/battery`) fixing `0%` battery reading
-              - Non-A/B dynamic partitions (`AB_OTA_UPDATER := false`), `ffs.mtp` FunctionFS MTP + `Xiaomi` / `Redmi Note 6 Pro` descriptors
-              - `/cust` wipe/format support (unmaps DM extents safely) + source-level protection locking `modem`, `persist`, `efs` against wipe/format while preserving backup/restore
-              - Eliminated `qti-vibrator` crash loop, `health@2.x` spam, and bloated unused assets
-              - SHA-256 checksums included in `SHA256SUMS.txt`
 
-            ### Safe Test First (does not overwrite your current recovery)
-            ```bash
-            fastboot boot recovery.img
-            ```
-            ### Permanent Flash (once verified)
-            ```bash
-            fastboot flash recovery recovery.img
-            ```
+            ### Highlights & FBEv2 Decryption Fixes
+            - **Working FBEv2 Decryption (Android 12–17):** Real QTI `qseecomd` + `keymaster@3.0` + `gatekeeper@1.0`, framework VINTF `manifest.xml` (eliminates splash hang), `prepdecrypt.sh` no-downgrade SPL guard, and Android 16/17 `vold` `Keystore2` snapshot + `fscrypt_reload_de_keys`
+            - **A17 Kernel:** Bundled live `4.19.325-cip136-st20-SouthWest-NG-0.23.0`, trimmed to single `E7T` `tulip` DTB
+            - **GSI & Dynamic Partitions:** `/system_image` & `/vendor_image` safely mapped to `/dev/block/mapper/*`, `TW_INCLUDE_FASTBOOTD := true` for resizing larger GSIs (`1.5–3.5 GB+`)
+            - **UI & Hardware:** Black (`#000000`) + Orange (`#ed6f02`), `Skylake159` avatar & `36px` Credits screen, visible Swipe-to-Unlock, `NVT-ts` wake fix, legacy battery `%`, `ffs.mtp` (`Xiaomi / Redmi Note 6 Pro`)
+            - **Partition Safety:** Safe `/cust` unmap/wipe + source-level protection on `modem`, `persist`, `efs` and bootloader partitions
+            - **Checksums:** Included in `SHA256SUMS.txt`
+
+            ### Quick Flash / GSI Notes
+            - **Test recovery first:** `fastboot boot recovery.img`
+            - **Flash recovery permanently:** `fastboot flash recovery recovery.img` *(or flash the `.zip` in recovery)*
+            - **Flash GSI:** Use **Install Image → System Image** if `.img` fits current logical `/system` (`~1.33 GB`), or **Menu → Reboot → Fastboot (`fastbootd`)** → `fastboot flash system gsi.img` for larger `1.5–3.5 GB+` GSIs.
 
             ---
-            **Author Links & Community:**
-            [GitHub Repo](https://github.com/Vektor010/OrangeFox-tulip-R12) · [Releases](https://github.com/Vektor010/OrangeFox-tulip-R12/releases) · [GitHub (`Vektor010`)](https://github.com/Vektor010) · [Telegram (`@skylake159`)](https://t.me/skylake159) · [Channel (`@nexcorepc`)](https://t.me/nexcorepc) · [`bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix)
+            **Support & Community:**
+            [Donate (`DonationAlerts`)](https://www.donationalerts.com/r/nexcorepc) · [GitHub Repo](https://github.com/Vektor010/OrangeFox-tulip-R12) · [Telegram (`@skylake159`)](https://t.me/skylake159) · [Channel (`@nexcorepc`)](https://t.me/nexcorepc)
           files: ${{ github.workspace }}/artifacts/*

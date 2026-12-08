@@ -1,18 +1,18 @@
 <div align="center">
 
 <a href="https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17">
-  <img src="assets/branding/hero_orangefox_r12.jpg" width="820" alt="OrangeFox R12 · Redmi Note 6 Pro (tulip) · Android 17"/>
+  <img src="assets/branding/hero_orangefox_r12.jpg" width="820" alt="OrangeFox R12 · Redmi Note 6 Pro (tulip) · Android 17 + FBEv2 Decryption"/>
 </a>
 
 # 🦊 OrangeFox R12.0 · Redmi Note 6 Pro (`tulip`)
 
-**Unofficial OrangeFox `R12.0` (`fox_16.0`) Device Tree, A17 Kernel Integration & Cloud CI Builder for Retrofit Dynamic `tulip`**
+**Working FBEv2 Decryption (Android 12–17) · A17 4.19.325 Kernel · Retrofitted Dynamic Partitions & Safe GSI Flashing**
 
-[![Author](https://img.shields.io/badge/Maintainer-Skylake159_(Vektor010)-F59E0B?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010)
-[![Repo](https://img.shields.io/badge/Repository-Vektor010%2FOrangeFox--tulip--R12-00F0FF?style=flat-square&logo=github&logoColor=00F0FF)](https://github.com/Vektor010/OrangeFox-tulip-R12)
-[![Releases](https://img.shields.io/badge/Releases-Download_IMG_%26_ZIP-10B981?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases)
+[![FBEv2](https://img.shields.io/badge/FBEv2_Decryption-WORKING_(A12--A17)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#decryption)
+[![Release](https://img.shields.io/badge/Official_Release-R12.0--A17-00F0FF?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
+[![Maintainer](https://img.shields.io/badge/Maintainer-Skylake159-F59E0B?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010)
 [![Actions](https://img.shields.io/badge/CI-GitHub_Actions_%2B_ccache-8B5CF6?style=flat-square&logo=githubactions&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/actions)
-[![Kernel](https://img.shields.io/badge/Kernel-A17_4.19.325_SouthWest--NG-00F0FF?style=flat-square&logo=linux&logoColor=FFFFFF)](#kernel-a17)
+[![Donate](https://img.shields.io/badge/Donate-DonationAlerts-FF6B00?style=flat-square&logo=ko-fi&logoColor=FFFFFF)](https://www.donationalerts.com/r/nexcorepc)
 
 [![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](README.ru.md)
@@ -21,28 +21,134 @@
 
 </div>
 
+> **Download Always Updated at the Canonical Release URL:**
+> **[`https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)**
+
 <a id="toc"></a>
 ## 📋 Table of Contents
 
-- [Maintainer & Official Links](#author)
+- [FBEv2 Decryption Works (Android 12–17)](#-fbev2-decryption-works-android-1217)
+- [How We Cracked & Fixed Decryption](#how-decryption-fixed)
+- [How to Flash GSI (TWRP & `fastbootd` Guide)](#gsi-guide)
+- [Safe Recovery Flash & Test Guide](#flash-guide)
 - [A17 Kernel & Hardware Audit](#kernel-a17)
 - [Fixes Included in This Build](#fixes)
 - [Partition Safety & Formatting](#partitions)
-- [Safe Flash & Test Guide](#flash-guide)
-- [Cloud Build & Persistent Cache (GitHub Actions)](#cloud-build)
-- [Related `Vektor010` Projects & `Error 1` Fix](#error1)
+- [Cloud Build & Persistent Cache](#cloud-build)
+- [Maintainer, Support & Related Projects](#author)
 - [GitHub Topics](#topics)
 
 ---
 
-<a id="author"></a>
-## 👤 Maintainer & Official Links
+<a id="decryption"></a>
+## 🔓 FBEv2 Decryption Works! (Android 12–17)
 
-- **Maintainer & Builder (`OF_MAINTAINER`):** **`Skylake159`** ([`Vektor010`](https://github.com/Vektor010))
-- **Source Repository:** [`github.com/Vektor010/OrangeFox-tulip-R12`](https://github.com/Vektor010/OrangeFox-tulip-R12)
-- **Precompiled Releases (`.img` / `.zip` / `SHA256SUMS.txt`):** [`OrangeFox-tulip-R12/releases`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases)
-- **Cloud Build Logs & Artifacts:** [`OrangeFox-tulip-R12/actions`](https://github.com/Vektor010/OrangeFox-tulip-R12/actions)
-- **Creator Links:** [Telegram (`@skylake159`)](https://t.me/skylake159) · [Telegram Channel (`@nexcorepc`)](https://t.me/nexcorepc) · [GitHub (`Vektor010`)](https://github.com/Vektor010)
+**Full automatic `/data` & `/data/media/0` FBEv2 decryption is now LIVE and verified on real Xiaomi Redmi Note 6 Pro (`tulip`) hardware running encrypted Android 17!**
+
+- **`twrp.decrypt.done=true` & `twrp.all.users.decrypted=true`** out of the box on cold boot — zero manual commands required.
+- **Settings persistence unlocked:** OrangeFox settings, backups, logs, and `/sdcard/Fox` save cleanly on encrypted ROMs, and MTP (`Xiaomi / Redmi Note 6 Pro`) exposes internal storage directly to Windows/Linux.
+- **Zero errors in `recovery.log`:** all five core security daemons (`hwservicemanager`, `keystore2`, `qseecomd`, `android.hardware.keymaster@3.0-service`, `android.hardware.gatekeeper@1.0-service`) launch in sequence with `0` `E:` lines logged at cold boot.
+- *(Note: automatic cold-boot FBEv2 decryption with default ROM encryption is hardware-verified on encrypted Android 17 `InfinityX`; Keystore2 SQLite snapshot + synthetic password helpers are also integrated for screen-lock decryption.)*
+
+<div align="center">
+
+![FBEv2 Decryption Pipeline](assets/branding/fbev2_chain_en.svg)
+
+</div>
+
+---
+
+<a id="how-decryption-fixed"></a>
+## 🧠 How We Cracked & Fixed Decryption
+
+Getting **FBEv2 decryption** working inside **`fox_16.0` (Android 16/17 recovery base)** on `SDM636` (`tulip`) required fixing five chained failures that silently broke earlier builds:
+
+| # | Root Cause Discovered | Engineering Fix Implemented |
+| :--- | :--- | :--- |
+| **1** | **Broken `fox_12.1` crypto blobs** hardcoded `/sbin/linker64`, depended on missing `ubsan` libs, mismatched `libpuresoftkeymasterdevice.so` symbols, and read a nonexistent `/vendor/firmware_mnt/image/keymaster.mdt` | Replaced with byte-verified QTI `qseecomd`, `keymaster@3.0`, and `gatekeeper@1.0` blobs matching live `tulip` `/vendor`, standard `/system/bin/linker64`, and `/dev/binderfs` |
+| **2** | **QSEE Keymaster `-38` (`Configure failed`)** whenever a ROM carried an older SPL (`2026-09-01`) than recovery's `PLATFORM_SECURITY_PATCH` (`2026-11-01`) | Added **no-downgrade guards** in `prepdecrypt.sh` so recovery preserves its higher SPL (`2026-11-01 > ROM SPL`) and OS level while mounting `/dev/block/mapper/*` |
+| **3** | **Splash-screen freeze due to missing framework VINTF manifest:** `hwservicemanager` checked `/system/etc/vintf/manifest.xml`, got `-2`, disabled itself (`hwservicemanager.disabled=true`), and froze HAL startup | Bundled framework `/system/etc/vintf/manifest.xml` (`android.hidl.manager@1.2::IServiceManager/default`) and `compatibility_matrix.xml` directly in [`recovery/root/system/etc/vintf`](recovery/root/system/etc/vintf) |
+| **4** | **Service start race condition + Android 16/17 `vold` DB timing:** manual service starts raced `prepdecrypt`, and early `copySqliteDb` failed against locked WAL Keystore2 DBs | Removed premature service starts in `init.recovery.qcom.rc` (letting `crypto.ready=1` trigger them cleanly) and integrated `KeystoreInfo::backupDatabase` (`sqlite3_backup` snapshot) + `fscrypt_reload_de_keys` |
+| **5** | **`tulip` bootloader `33 MiB` compressed ramdisk limit overflow** (`34.9 MiB > 33.0 MiB`) after adding modern crypto stack | Audited ELF dynamic dependencies strictly against `/system/lib64` + `/vendor/lib64` and pruned 17 unreferenced vendor libraries (`6.95 MB` uncompressed saved, `0` missing symbols) |
+
+---
+
+<a id="gsi-guide"></a>
+## 🚀 How to Flash GSI (TWRP & `fastbootd` Guide)
+
+`tulip` uses **retrofitted dynamic partitions** (`super` pool `~4.86 GB` inside `cust`/`system`, managed by `qti_dynamic_partitions`).
+
+> **Important to understand first:** Your installed ROM controls how big the logical `system` partition currently is (for example, `InfinityX` sets `/system` to `~1.33 GB` and leaves `~2.28 GB` as unallocated free space in `super`). TWRP's `Install Image` writes directly to the existing `/system` size without resizing dynamic partitions, whereas **`fastbootd`** resizes `super` automatically!
+
+### Method A: Directly in OrangeFox (`No PC` — GSI fits current `/system` size, e.g. `<= 1.33 GB`)
+
+In [`twrp.flags`](recovery/root/system/etc/twrp.flags), `/system_image` is mapped safely to `/dev/block/mapper/system` so flashing an image **never overwrites physical `super` metadata**.
+
+1. Copy your extracted `.img` GSI file to internal storage or MicroSD.
+2. In OrangeFox, open **Files / Install → Install Image**.
+3. Select your `gsi.img` → choose **`System Image`** → **Swipe to Flash**.
+4. *(If switching from another ROM)* Open **Wipe → Format Data** (type `yes`) or wipe Data/Cache as required by your GSI.
+5. Reboot to System.
+
+> **Need `> 1.33 GB` without a PC?** If your `.img` is larger (`1.5 – 3.5 GB`) and fails with insufficient space in `Install Image`, use **Method B (`fastbootd`)** below (or resize `system` in OrangeFox Terminal using built-in `lptools resize system <size_in_bytes>` before flashing via `Install Image`). **Always keep backups and never touch `Cust`, `Persist`, `Modem`, or `EFS` unless intentionally wiping `Cust` for a dynamic ROM transition.**
+
+### Method B: Via Built-in `fastbootd` (Recommended for any `1.5 – 3.5 GB+` GSI)
+
+`TW_INCLUDE_FASTBOOTD := true` is enabled in [`BoardConfig.mk`](BoardConfig.mk). `fastbootd` lets `fastboot` dynamically expand `system` into the unallocated `super` pool:
+
+1. In OrangeFox, tap **Menu → Reboot → Fastboot** (the phone enters userspace **`fastbootd`**, NOT the old green/blue bootloader screen).
+2. Connect the phone to your PC and verify detection (`Android Bootloader Interface` / `fastbootd` PID `0x4EE0`):
+
+```bash
+fastboot devices
+fastboot getvar is-userspace
+```
+
+3. Flash your GSI to the logical `system` partition:
+
+```bash
+fastboot flash system gsi_system.img
+```
+
+*(If a giant `3.2+ GB` GSI reports `Not enough space to resize partition`, free extra space from unused logical partitions first:)*
+
+```bash
+fastboot delete-logical-partition product
+fastboot flash system gsi_system.img
+```
+
+4. Reboot back into OrangeFox, perform **Format Data** (if needed on clean install), and boot your GSI:
+
+```bash
+fastboot reboot recovery
+```
+
+---
+
+<a id="flash-guide"></a>
+## ⚡ Safe Recovery Flash & Test Guide
+
+> **Always download from the canonical release:** [`https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
+
+### Safe Live Test (Does Not Overwrite Current Recovery)
+
+```bash
+fastboot boot recovery.img
+```
+
+*(Note on `tulip` bootloader: if running `fastboot boot` twice in a row, run `fastboot reboot bootloader` before the second boot.)*
+
+### Permanent Flash
+
+1. **From Fastboot (PC):**
+
+```bash
+fastboot flash recovery recovery.img
+```
+
+*(On Xiaomi `tulip` aboot, hold **Volume Up + Power** after `fastboot reboot` or run `adb reboot recovery` once in OS to enter recovery directly.)*
+
+2. **Or flash the `.zip` package directly inside existing TWRP/OrangeFox:** **Install → select `OrangeFox-R12.0_F2FS-FBEv2-Unofficial-tulip.zip` → Swipe to Flash**.
 
 ---
 
@@ -50,7 +156,7 @@
 ## ⚙️ A17 Kernel & Hardware Audit
 
 - **Active Kernel:** Android 17 `Linux 4.19.325-cip136-st20-SouthWest-NG-0.23.0` (bundled at [`prebuilt/Image.gz-dtb`](prebuilt/Image.gz-dtb), `19,428,196` bytes, trimmed to the single `tulip` `SDM 636 PM660 + PM660L MTP E7T` DTB via [`ci/trim_dtb.py`](ci/trim_dtb.py)).
-- **CI Integrity Checks:** Both staging and post-build `Validate size` steps verify exact kernel SHA-256, `4.19.325-cip136-st20-SouthWest-NG-0.23.0` version string, single `E7T` DTB inside the final `recovery.img`, command line `< 512` bytes, and compressed ramdisk within `tulip` bootloader limits.
+- **CI Integrity Checks:** Both staging and post-build `Validate size` steps verify exact kernel SHA-256, `4.19.325-cip136-st20-SouthWest-NG-0.23.0` version string, single `E7T` DTB inside the final `recovery.img`, command line `< 512` bytes, and compressed ramdisk `<= 33 MiB`.
 - **Verified Drivers & Subsystems:** `NVTCapacitiveTouchScreen` (`NVT-ts`, `msmgpio 67`, `1080x2280`), `mdss_dsi_nt36672a_e7t_shenchao_fhdplus_video`, `QPNP SMB2` + `FG Gen3` (`power_supply/battery`, `bms`, `usb`), `qti-haptics`, `dwc3` USB FunctionFS (`ffs.adb`, `ffs.mtp`, `ffs.fastboot`), `F2FS` + `EXT4` + Device Mapper (`dm-0`..`dm-4`).
 
 ---
@@ -60,69 +166,50 @@
 
 | Component | Previous Issue | Fix Implemented |
 | :--- | :--- | :--- |
-| **Author, Avatar & Theme** | Default `Cream` white theme (`#F9F1E7`), placeholder About circle | `OF_MAINTAINER := Skylake159`; [`ci/apply_ci_patches.py`](ci/apply_ci_patches.py) sets `styles/Black.xml` (`#000000` + `#ed6f02`), circular `Skylake159` avatar (`About/maintainer.png`), and updated `/twres/credits.txt` |
-| **Lockscreen Unlock** | `real_gestures_enable=1` hid slider with tiny 48px gesture zone | Defaulted `real_gestures_enable=0` & `navbar_disable=0` for classic visible Swipe-to-Unlock, plus enlarged fallback gesture hitbox (`240px`, `sense=160`) |
-| **Touchscreen (`NVT-ts`) & Wake** | Boot blanking conflict (`TW_SCREEN_BLANK_ON_BOOT` + un-paired `TW_NO_SCREEN_BLANK`) | Removed `TW_SCREEN_BLANK_ON_BOOT`, paired `TW_NO_SCREEN_BLANK := true` with `FOX_NO_BLANK_DT2W := 1` (dims backlight without suspending DSI/touch) |
-| **Battery Reading (`0%`)** | Missing `android.hardware.health@2.1` HAL caused `0%` battery and 1s `hwservicemanager` spam | Enabled `TW_USE_LEGACY_BATTERY_SERVICES := true`, `OF_USE_LEGACY_BATTERY_SERVICES := 1`, and `TW_CUSTOM_BATTERY_PATH := "/sys/class/power_supply/battery"` |
-| **MTP & Device Name (`Windows`)** | `mtp.gs0` failed with `EBUSY`; `mtp_MtpServer.cpp` sent `ro.build.product` (`tulip`) + cached `Note 5 Pro` VID/PID (`05C6:9039`) | Added `ffs.mtp` FunctionFS gadget (`18D1:4EE2`) in [`recovery/root/init.recovery.usb.rc`](recovery/root/init.recovery.usb.rc) and patched `mtp_MtpServer.cpp` to report `Xiaomi` / `Redmi Note 6 Pro` |
-| **Dynamic Partitions (`super`)** | AOSP 16 defaulted `AB_OTA_UPDATER := true`, breaking `/system_root`, `/vendor`, `/product`, `/system_ext`, `/odm` | Forced `AB_OTA_UPDATER := false` in [`device.mk`](device.mk), removing `update_engine_sideload` / `boot@1.x` bloat and mapping all 5 logical partitions cleanly |
-| **Crash Loops & Size Budget** | Incompatible `vendor.qti.hardware.vibrator.service` exited every 5s; ramdisk exceeded bootloader limit | Stripped incompatible vibrator service + unused fonts/tools (`TW_EXTRA_LANGUAGES := false` keeps `en`/`ru` while dropping `4.94 MB` `wqy-microhei.ttf`, `FOX_ENABLE_APP_MANAGER := 0`) |
+| **FBEv2 Decryption (`A12–A17`)** | Encrypted `/data` inaccessible, settings lost on reboot, splash hang | Working QTI `keymaster@3.0`/`gatekeeper@1.0`/`qseecomd`, framework VINTF `manifest.xml`, `prepdecrypt` no-downgrade guard, `Keystore2` snapshot + `fscrypt_reload_de_keys` |
+| **GSI Target Mapping** | `/system_image` & `/vendor_image` risked mismatched paths | Mapped cleanly to `/dev/block/mapper/system` and `/dev/block/mapper/vendor` in [`twrp.flags`](recovery/root/system/etc/twrp.flags) + `TW_INCLUDE_FASTBOOTD := true` |
+| **Author, Avatar & Credits** | Default light theme, placeholder circle, tiny `29px` credits text | `OF_MAINTAINER := Skylake159`, `styles/Black.xml` (`#000000` + `#ed6f02`), circular avatar, styled `credits.txt` with `Skylake159` / `Vektor010` / DonationAlerts, dedicated `36px` `credits_box` font |
+| **Lockscreen Unlock** | `real_gestures_enable=1` hid slider behind tiny 48px zone | Default visible Swipe-to-Unlock (`real_gestures_enable=0`, `navbar_disable=0`) + enlarged fallback gesture hitbox (`240px`) |
+| **Touchscreen (`NVT-ts`) & Wake** | Boot blanking conflict hung touch on wake | Paired `TW_NO_SCREEN_BLANK := true` + `FOX_NO_BLANK_DT2W := 1` (removed `TW_SCREEN_BLANK_ON_BOOT`) |
+| **Battery Reading (`0%`)** | Missing `health@2.1` HAL caused `0%` battery + log spam | Enabled `TW_USE_LEGACY_BATTERY_SERVICES := true` with `/sys/class/power_supply/battery` |
+| **MTP & Device Name** | `mtp.gs0` failed with `EBUSY`; generic `tulip` name on Windows | Configured `ffs.mtp` (`18D1:4EE2`) + patched `mtp_MtpServer.cpp` (`Xiaomi` / `Redmi Note 6 Pro`) |
+| **Dynamic Partitions & Loops** | `AB_OTA_UPDATER := true` default & `qti-vibrator` crash loop | Forced `AB_OTA_UPDATER := false` in [`device.mk`](device.mk), stripped broken vibrator HAL & bloated unused assets |
 
 ---
 
 <a id="partitions"></a>
 ## 🔒 Partition Safety & Formatting
 
-- **`/cust` (`mmcblk0p63`):** Visible and selectable in the standard Wipe checkbox list (`twrp.flags`). Because Android 17 dynamic partitions (`system_ext` `dm-4`) map extents inside `cust`, [`ci/apply_ci_patches.py`](ci/apply_ci_patches.py) patches `TWPartition::Wipe` to safely call `PartitionManager.Unmap_Super_Devices()` before formatting `/cust`.
-- **Critical Protection (`modem`, `persist`, `efs`):** `persist`, `persist_image`, `firmware`, `modem`, `bluetooth`, `dsp`, `efs1`, `efs2`, `efsc`, `efsg`, and bootloader partitions (`aboot`, `cmnlib`, `tz`, `rpm`, `keymaster`, `devcfg`) are excluded from Wipe/Format/Flash UI (`canbewiped=0`) **and** hard-locked in `partition.cpp` (`Process_Fstab_Line`, `Wipe`, `Repair`, `Resize`) while keeping **Backup & Restore** active (`backup=1`).
-
----
-
-<a id="flash-guide"></a>
-## ⚡ Safe Flash & Test Guide
-
-> **Always test via `fastboot boot` first** so your existing recovery is untouched until verified.
-
-```bash
-fastboot boot recovery.img
-```
-
-*(Note on `tulip` bootloader: if running `fastboot boot` twice in a row, reboot bootloader once via `fastboot reboot bootloader` before the second boot.)*
-
-Permanent flash once verified:
-
-```bash
-fastboot flash recovery recovery.img
-fastboot reboot recovery
-```
+- **`/cust` (`mmcblk0p63`):** Selectable in Wipe (`twrp.flags`). Because dynamic `system_ext` (`dm-4`) maps extents inside `cust`, [`ci/apply_ci_patches.py`](ci/apply_ci_patches.py) calls `PartitionManager.Unmap_Super_Devices()` safely before formatting `/cust`.
+- **Hardware-Critical Protection (`modem`, `persist`, `efs`, bootloader):** `persist`, `persist_image`, `firmware`, `modem`, `bluetooth`, `dsp`, `efs1`, `efs2`, `efsc`, `efsg`, `aboot`, `cmnlib`, `tz`, `rpm`, `keymaster`, `devcfg` are blocked from Wipe/Format/Flash UI (`canbewiped=0`) **and** hard-locked inside `partition.cpp` while keeping **Backup & Restore** active (`backup=1`).
 
 ---
 
 <a id="cloud-build"></a>
-## ☁️ Cloud Build & Persistent Cache (GitHub Actions)
+## ☁️ Cloud Build & Persistent Cache
 
 1. Open **[Actions → Build OrangeFox R12.0 (tulip) → Run workflow](https://github.com/Vektor010/OrangeFox-tulip-R12/actions/workflows/build_ofox.yml)**.
-2. Choose `manifest_branch` (`fox_16.0`), `build_type` (`Unofficial`/`Beta`), and `skip_fbe_decryption` (`true` by default for A17 compatibility).
-3. Workflow uses **persistent `ccache` (`-M 6G`, `compression=true`, `CCACHE_COMPILERCHECK=content`)** and **`GOCACHE`** with unique rolling `github.run_id` primary keys + `restore-keys` prefixes and post-save pruning within GitHub's `10 GiB` limit.
-4. Outputs (`.img`, `.zip`, `SHA256SUMS.txt`, `MD5SUMS.txt`, `build.log`, `ccache_stats.txt`) are published to **[GitHub Actions Artifacts](https://github.com/Vektor010/OrangeFox-tulip-R12/actions)** and **[GitHub Releases](https://github.com/Vektor010/OrangeFox-tulip-R12/releases)**.
+2. Choose `manifest_branch` (`fox_16.0`), `build_type` (`Unofficial`/`Beta`), and `skip_fbe_decryption` (`false` by default for full A12–A17 FBEv2 decryption).
+3. CI uses persistent `ccache` (`-M 6G`) and `GOCACHE` with rolling `github.run_id` keys and safe pruning within GitHub's `10 GiB` limit.
+4. When `create_release` is enabled, artifacts upload directly to tag **`R12.0-A17`**.
 
 ---
 
-<a id="error1"></a>
-## 📦 Related `Vektor010` Projects & `Error 1` Fix
+<a id="author"></a>
+## 👤 Maintainer, Support & Related Projects
 
-`Error 1: Block device cust size is too small` during `bouquet` ROM ZIP installs is caused by `whyred`'s `832 MiB` `cust` header inside the ROM ZIP metadata instead of `tulip`'s `871,366,656` bytes.
-
-- 👉 **[Vektor010/OrangeFox-tulip-R12](https://github.com/Vektor010/OrangeFox-tulip-R12)** — Main repository (`Skylake159` / `Vektor010`)
-- 👉 **[Vektor010/bouquet-dynamic-partitions-fix](https://github.com/Vektor010/bouquet-dynamic-partitions-fix)** — Fix `Error 1` in Android 15/16/17 `bouquet` ROM ZIPs
-- 👉 **[Vektor010 Profile](https://github.com/Vektor010)** — All optimization tools, kernel projects & utilities by `Vektor010` / `Skylake159`
+- **Maintainer (`OF_MAINTAINER`):** **`Skylake159`** (GitHub: [`Vektor010`](https://github.com/Vektor010))
+- **Official Release Link:** [`releases/tag/R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
+- **Support / Donate:** **[`donationalerts.com/r/nexcorepc`](https://www.donationalerts.com/r/nexcorepc)**
+- **Telegram:** [`@skylake159`](https://t.me/skylake159) · **Channel:** [`@nexcorepc`](https://t.me/nexcorepc)
+- **Related (`Error 1` in `bouquet` ROM ZIPs):** [`Vektor010/bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix) — fixes `whyred` `832 MiB` `cust` header mismatch against `tulip`'s `871,366,656` bytes.
 
 ---
 
 <a id="topics"></a>
 ## 🏷️ GitHub Topics
 
-`orangefox` · `orangefox-r12` · `fox-16` · `tulip` · `redmi-note-6-pro` · `sdm636` · `dynamic-partitions` · `f2fs` · `android-17` · `skylake159` · `android-recovery` · `github-actions`
+`orangefox` · `orangefox-r12` · `fox-16` · `tulip` · `redmi-note-6-pro` · `sdm636` · `fbev2` · `encryption-fix` · `dynamic-partitions` · `gsi` · `fastbootd` · `f2fs` · `android-17` · `skylake159` · `android-recovery`
 
 ---
 
@@ -130,17 +217,17 @@ fastboot reboot recovery
 
 ![Divider](assets/branding/cyber_60fps_divider.svg)
 
-### 🌐 NexCore PC Ecosystem & Socials · Skylake159 (`Vektor010`)
+### 🌐 NexCore PC Ecosystem & Socials · Vektor010
 
 > Follow new releases, optimization tools, configs, and updates:
 
-[![GitHub Repo](https://img.shields.io/badge/Repo-OrangeFox--tulip--R12-050814?style=for-the-badge&logo=github&logoColor=00F0FF)](https://github.com/Vektor010/OrangeFox-tulip-R12)
-[![GitHub Profile](https://img.shields.io/badge/GitHub-Vektor010-050814?style=for-the-badge&logo=github&logoColor=8B5CF6)](https://github.com/Vektor010)
-[![Telegram Personal](https://img.shields.io/badge/Telegram-%40skylake159-050814?style=for-the-badge&logo=telegram&logoColor=00F5FF)](https://t.me/skylake159)
-[![Telegram Channel](https://img.shields.io/badge/Telegram-%40nexcorepc-050814?style=for-the-badge&logo=telegram&logoColor=10B981)](https://t.me/nexcorepc)
+[![Telegram](https://img.shields.io/badge/Telegram-%40nexcorepc-050814?style=for-the-badge&logo=telegram&logoColor=00F5FF)](https://t.me/nexcorepc/)
+[![Author](https://img.shields.io/badge/Telegram-%40skylake159-050814?style=for-the-badge&logo=telegram&logoColor=10B981)](https://t.me/skylake159)
+[![GitHub](https://img.shields.io/badge/GitHub-Vektor010-050814?style=for-the-badge&logo=github&logoColor=00F0FF)](https://github.com/Vektor010)
+[![Donate](https://img.shields.io/badge/Donate-nexcorepc-050814?style=for-the-badge&logo=ko-fi&logoColor=F59E0B)](https://www.donationalerts.com/r/nexcorepc)
 
 <br>
 
-<sub>If this project helped you — drop a ⭐ Star on <a href="https://github.com/Vektor010/OrangeFox-tulip-R12">Vektor010/OrangeFox-tulip-R12</a> and follow <a href="https://github.com/Vektor010">Skylake159 (`Vektor010`)</a>!</sub>
+<sub>If this project helped you — drop a ⭐ Star on <a href="https://github.com/Vektor010/OrangeFox-tulip-R12">Vektor010/OrangeFox-tulip-R12</a> and join our Telegram community!</sub>
 
 </div>
