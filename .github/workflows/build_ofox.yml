@@ -525,12 +525,6 @@ jobs:
           tag_name: ofox-r12-tulip-b${{ github.run_number }}
           name: OrangeFox R12.0 (${{ inputs.manifest_branch }}) for tulip - Build ${{ github.run_number }}
           body: |
-            <div align="center">
-              <a href="https://github.com/Vektor010">
-                <img src="https://raw.githubusercontent.com/Vektor010/OrangeFox-tulip-R12/main/assets/branding/avatar_skylake159.jpg" width="96" height="96" alt="Skylake159 / Vektor010"/>
-              </a>
-            </div>
-
             ## OrangeFox R12.0 Unofficial for Xiaomi Redmi Note 6 Pro (`tulip`)
 
             - **Maintainer:** `Skylake159` ([`Vektor010`](https://github.com/Vektor010))
