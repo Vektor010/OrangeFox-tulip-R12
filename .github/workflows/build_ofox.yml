@@ -122,6 +122,24 @@ jobs:
           fi
           free -m
 
+      - name: Restore persistent ccache
+        id: ccache_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/ccache
+          key: ofox-${{ inputs.manifest_branch }}-tulip-ccache-v1
+          restore-keys: |
+            ofox-${{ inputs.manifest_branch }}-tulip-ccache-
+
+      - name: Restore Go build cache (GOCACHE)
+        id: gocache_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ github.workspace }}/gocache
+          key: ofox-${{ inputs.manifest_branch }}-tulip-gocache-v1
+          restore-keys: |
+            ofox-${{ inputs.manifest_branch }}-tulip-gocache-
+
       - name: Sync OrangeFox sources
         env:
           MANIFEST_BRANCH: ${{ inputs.manifest_branch }}
@@ -150,7 +168,7 @@ jobs:
           rm -rf "${BUILD_DIR}/.repo"
           df -h "${BUILD_DIR}"
 
-      - name: Stage tulip device tree, kernel & QSEECom blobs
+      - name: Stage tulip device tree, A17 kernel & QSEECom blobs
         shell: bash
         run: |
           set -euo pipefail
@@ -184,10 +202,10 @@ jobs:
           test -s "${T}/prebuilt/Image.gz-dtb"
           python3 "${GITHUB_WORKSPACE}/device_tree/ci/trim_dtb.py" "${T}/prebuilt/Image.gz-dtb" 345
           python3 -c '
-          import gzip, io, re, sys
+          import re, sys, zlib
           data = open(sys.argv[1], "rb").read()
           idx = data.find(b"\x1f\x8b\x08")
-          dec = gzip.GzipFile(fileobj=io.BytesIO(data[idx:])).read()
+          dec = zlib.decompressobj(31).decompress(data[idx:])
           m = re.search(rb"Linux version [0-9]+\.[0-9]+[^\x00\n]+", dec)
           ver = m.group(0).decode("ascii", "replace") if m else "unknown"
           print(f"Staged A17 Kernel ({len(data)} bytes): {ver}")
@@ -208,19 +226,37 @@ jobs:
           set -o pipefail
           BUILD_DIR="${GITHUB_WORKSPACE}/ofox"
           T="${BUILD_DIR}/device/xiaomi/tulip"
-          mkdir -p "${GITHUB_WORKSPACE}/tmp" "${GITHUB_WORKSPACE}/gocache" "${GITHUB_WORKSPACE}/xdg"
+          mkdir -p "${GITHUB_WORKSPACE}/tmp" "${GITHUB_WORKSPACE}/ccache" "${GITHUB_WORKSPACE}/gocache" "${GITHUB_WORKSPACE}/xdg"
 
           export TMPDIR="${GITHUB_WORKSPACE}/tmp"
           export TEMP="${TMPDIR}"
           export TMP="${TMPDIR}"
           export GOCACHE="${GITHUB_WORKSPACE}/gocache"
           export XDG_CACHE_HOME="${GITHUB_WORKSPACE}/xdg"
+          export USE_CCACHE=1
+          export CCACHE_EXEC="/usr/bin/ccache"
+          export CC_WRAPPER="/usr/bin/ccache"
+          export CXX_WRAPPER="/usr/bin/ccache"
+          export CCACHE_DIR="${GITHUB_WORKSPACE}/ccache"
+          export CCACHE_COMPILERCHECK="content"
+          export CCACHE_SLOPPINESS="time_macros,file_macro"
+          export CCACHE_BASEDIR="/"
+          export CCACHE_CPP2="true"
           export _JAVA_OPTIONS="-Xmx4g"
           export GOMEMLIMIT="13GiB"
           export GOGC="50"
           export GOMAXPROCS="4"
           export LC_ALL="C.UTF-8"
           export ALLOW_MISSING_DEPENDENCIES=true
+
+          ccache -M 6G
+          ccache -o compression=true
+          ccache -o compression_level=6
+          ccache -o compiler_check=content
+          ccache -z
+          echo "=== ccache restored state ==="
+          ccache -s
+          du -sh "${CCACHE_DIR}" "${GOCACHE}" 2>/dev/null || true
 
           export FOX_BUILD_DEVICE="tulip"
           export FOX_BUILD_TYPE="${BUILD_TYPE}"
@@ -247,6 +283,7 @@ jobs:
           JOBS=$(nproc)
 
           LOG="${GITHUB_WORKSPACE}/build.log"
+          START_TS=$(date +%s)
           set +e
           mka -j"${JOBS}" adbd recoveryimage 2>&1 | tee "${LOG}"
           RC=${PIPESTATUS[0]}
@@ -260,6 +297,22 @@ jobs:
             mka -j"${JOBS}" adbd recoveryimage 2>&1 | tee -a "${LOG}"
             RC=${PIPESTATUS[0]}
           fi
+          END_TS=$(date +%s)
+          BUILD_SECS=$((END_TS - START_TS))
+
+          echo "=== ccache post-build statistics ==="
+          ccache -s | tee "${GITHUB_WORKSPACE}/ccache_stats.txt"
+          du -sh "${CCACHE_DIR}" "${GOCACHE}" 2>/dev/null || true
+          echo "Compile duration: ${BUILD_SECS}s"
+          {
+            echo "### Build & Cache Metrics"
+            echo "- Compile duration: \`${BUILD_SECS}s\`"
+            echo "- ccache size: \`$(du -sh "${CCACHE_DIR}" | awk '{print $1}')\`"
+            echo "- GOCACHE size: \`$(du -sh "${GOCACHE}" | awk '{print $1}')\`"
+            echo '```text'
+            cat "${GITHUB_WORKSPACE}/ccache_stats.txt"
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}" || true
 
           OUT="out/target/product/tulip"
           if [ -d "${OUT}/recovery/root" ]; then
@@ -334,6 +387,20 @@ jobs:
           cat MD5SUMS.txt
           cat SHA256SUMS.txt
 
+      - name: Save persistent ccache
+        if: success() && steps.ccache_restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/ccache
+          key: ${{ steps.ccache_restore.outputs.cache-primary-key || format('ofox-{0}-tulip-ccache-v1', inputs.manifest_branch) }}
+
+      - name: Save Go build cache (GOCACHE)
+        if: success() && steps.gocache_restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ github.workspace }}/gocache
+          key: ${{ steps.gocache_restore.outputs.cache-primary-key || format('ofox-{0}-tulip-gocache-v1', inputs.manifest_branch) }}
+
       - name: Upload build diagnostics on failure
         if: failure() || cancelled()
         uses: actions/upload-artifact@v4
@@ -342,6 +409,7 @@ jobs:
           path: |
             ${{ github.workspace }}/build.log
             ${{ github.workspace }}/ramdisk_sizes.txt
+            ${{ github.workspace }}/ccache_stats.txt
             ${{ github.workspace }}/earlyoom.log
           if-no-files-found: ignore
           retention-days: 7
@@ -351,7 +419,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OrangeFox-R12-tulip-${{ inputs.manifest_branch }}-b${{ github.run_number }}
-          path: ${{ github.workspace }}/artifacts/*
+          path: |
+            ${{ github.workspace }}/artifacts/*
+            ${{ github.workspace }}/build.log
+            ${{ github.workspace }}/ramdisk_sizes.txt
+            ${{ github.workspace }}/ccache_stats.txt
           retention-days: 14
 
       - name: Create GitHub Release
@@ -369,11 +441,13 @@ jobs:
             - **Image file:** `${{ steps.package.outputs.img_name }}` (`${{ steps.package.outputs.img_size }}` bytes / max `67108864`)
             - **ZIP file:** `${{ steps.package.outputs.zip_name }}`
             - **Fixes included:**
+              - Bundled live A17 kernel (`4.19.325-cip136-st20-SouthWest-NG-0.23.0`, trimmed to `E7T` `tulip` DTB)
               - Black (`#000000`) + Orange (`#ed6f02`) default theme & `Skylake159` maintainer metadata
               - Fixed `NVT-ts` touchscreen wake/blanking (`FOX_NO_BLANK_DT2W`, removed `TW_SCREEN_BLANK_ON_BOOT`)
-              - Non-A/B dynamic partitions (`AB_OTA_UPDATER := false`), `ffs.mtp` FunctionFS MTP + ADB + FastbootD USB gadget
+              - Legacy battery service (`TW_USE_LEGACY_BATTERY_SERVICES`, `/sys/class/power_supply/battery`) fixing `0%` battery reading
+              - Non-A/B dynamic partitions (`AB_OTA_UPDATER := false`), `ffs.mtp` FunctionFS MTP + `Xiaomi` / `Redmi Note 6 Pro` descriptors
               - `/cust` wipe/format support (unmaps DM extents safely) + source-level protection locking `modem`, `persist`, `efs` against wipe/format while preserving backup/restore
-              - Eliminated `qti-vibrator` crash loop, `health@2.x` spam, and bloated unused assets to keep ramdisk `<= 33 MiB` for `fastboot boot`
+              - Eliminated `qti-vibrator` crash loop, `health@2.x` spam, and bloated unused assets
               - SHA-256 checksums included in `SHA256SUMS.txt`
 
             ### Safe Test First (does not overwrite your current recovery)
