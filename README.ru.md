@@ -4,9 +4,9 @@
   <img src="assets/branding/hero_orangefox_r12.jpg" width="820" alt="OrangeFox R12 · Redmi Note 6 Pro (tulip) · Android 17 + дешифрование FBEv2"/>
 </a>
 
-# 🦊 OrangeFox R12.0 · Redmi Note 6 Pro (`tulip`)
+# 🔓 OrangeFox R12.0 (tulip) · Шифрование FBEv2 РАБОТАЕТ (Android 12–17)!
 
-**Рабочее дешифрование FBEv2 (Android 12–17) · Ядро A17 4.19.325 · Динамические разделы и безопасная прошивка GSI**
+**Рабочее автодешифрование `/data` (A12–A17) · Ядро A17 4.19.325 · Динамические разделы и прошивка GSI (`fastbootd`)**
 
 [![FBEv2](https://img.shields.io/badge/FBEv2_Дешифрование-РАБОТАЕТ_(A12--A17)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#decryption)
 [![Release](https://img.shields.io/badge/Релиз-R12.0--A17-00F0FF?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
