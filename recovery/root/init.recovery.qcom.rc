@@ -1,0 +1,36 @@
+#
+# Copyright (C) 2026 Vektor010 / OrangeFox Recovery Project
+# SPDX-License-Identifier: Apache-2.0
+#
+# Qualcomm QSEECom / Keymaster 3.0 / Gatekeeper 1.0 init for Xiaomi Redmi Note 6 Pro (tulip)
+#
+
+import /init.recovery.qcom_decrypt.rc
+
+on init
+    mkdir /dev/binderfs 0755
+    mount binder binder /dev/binderfs stats=global
+    chmod 0666 /dev/binderfs/hwbinder
+    chmod 0666 /dev/binderfs/binder
+    chmod 0666 /dev/binderfs/vndbinder
+    symlink /dev/binderfs/binder /dev/binder
+    symlink /dev/binderfs/hwbinder /dev/hwbinder
+    symlink /dev/binderfs/vndbinder /dev/vndbinder
+
+    setprop keymaster_ver 3.0
+    setprop prepdecrypt.setpatch true
+    setprop prepdecrypt.use_mapper true
+    setprop prepdecrypt.loglevel 2
+
+on fs
+    wait /dev/block/platform/soc/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+    write /sys/touchpanel/double_tap 1
+
+on boot
+    start qseecomd
+    exec u:r:recovery:s0 -- /system/bin/sleep 1s
+    start keymaster-3-0
+    start keymaster-3-0-qti
+    start gatekeeper-1-0
+    start gatekeeper-1-0-qti

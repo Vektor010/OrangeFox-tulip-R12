@@ -274,6 +274,190 @@ def patch_lockscreen_swipe_and_gestures(build_dir: pathlib.Path) -> None:
     print("Patched vars.xml & anywhere.xml (unlock_gest_y=-240, h=240, sense=160)")
 
 
+def patch_fbe_decryption_tulip(build_dir: pathlib.Path) -> None:
+    """Port tulip FBEv2 decryption patches (mapper prepdecrypt, DE key reload, SQLite snapshot) to fox_16.0."""
+    # 1. device/qcom/twrp-common/crypto/system/bin/prepdecrypt.sh
+    prep = build_dir / "device/qcom/twrp-common/crypto/system/bin/prepdecrypt.sh"
+    if not prep.is_file():
+        raise RuntimeError(f"Missing {prep}")
+    psrc = prep.read_text(encoding="utf-8")
+    if "prepdecrypt.use_mapper" not in psrc:
+        old_sys = '\t\tTEMPSYS=/s\n\t\tsyspath="/dev/block/bootdevice/by-name/system$suffix"'
+        new_sys = (
+            "\t\tTEMPSYS=/s\n"
+            "\t\tpartition_dir=/dev/block/bootdevice/by-name\n"
+            '\t\tif [ "$(getprop prepdecrypt.use_mapper)" = "true" ] && [ -e "/dev/block/mapper/system$suffix" ] && [ -e "/dev/block/mapper/vendor$suffix" ]; then\n'
+            "\t\t\tpartition_dir=/dev/block/mapper\n"
+            "\t\tfi\n"
+            '\t\tsyspath="$partition_dir/system$suffix"'
+        )
+        old_ven = '\t\t\tTEMPVEN=/v\n\t\t\tvenpath="/dev/block/bootdevice/by-name/vendor$suffix"'
+        new_ven = '\t\t\tTEMPVEN=/v\n\t\t\tvenpath="$partition_dir/vendor$suffix"'
+        old_bug = 'if ! [ "$venpatchlevel" = "venpatchlevel_device" ]; then'
+        new_bug = 'if ! [ "$venpatchlevel" = "$venpatchlevel_device" ]; then'
+        for a in (old_sys, old_ven, old_bug):
+            if a not in psrc:
+                raise RuntimeError(f"Anchor not found in prepdecrypt.sh: {a!r}")
+        psrc = psrc.replace(old_sys, new_sys, 1).replace(old_ven, new_ven, 1).replace(old_bug, new_bug, 1)
+        prep.write_text(psrc, encoding="utf-8")
+        print("Patched device/qcom/twrp-common/.../prepdecrypt.sh (use_mapper + venpatchlevel_device fix)")
+
+    # 2. bootable/recovery/twrp.cpp (skip premature copySqliteDb before DE keys are reloaded)
+    twrp_cpp = build_dir / "bootable/recovery/twrp.cpp"
+    if not twrp_cpp.is_file():
+        raise RuntimeError(f"Missing {twrp_cpp}")
+    tsrc = twrp_cpp.read_text(encoding="utf-8")
+    if "android::keystore::copySqliteDb();" in tsrc:
+        tsrc = tsrc.replace('#include "FsCrypt.h"\n#include "Decrypt.h"\n', '#include "FsCrypt.h"\n', 1)
+        old_blk = "#ifdef TW_INCLUDE_CRYPTO\n\tandroid::keystore::copySqliteDb();\n#endif\n\tDecrypt_Page(skip_decryption, datamedia);"
+        if old_blk not in tsrc:
+            raise RuntimeError("Anchor not found in twrp.cpp: copySqliteDb before Decrypt_Page")
+        tsrc = tsrc.replace(old_blk, "\tDecrypt_Page(skip_decryption, datamedia);", 1)
+        twrp_cpp.write_text(tsrc, encoding="utf-8")
+        print("Patched bootable/recovery/twrp.cpp (removed early copySqliteDb before Decrypt_Page)")
+
+    # 3. system/vold/FsCrypt.h & FsCrypt.cpp (expose fscrypt_reload_de_keys via fox_16.0 restoreCachedKeys)
+    fsc_h = build_dir / "system/vold/FsCrypt.h"
+    fsc_c = build_dir / "system/vold/FsCrypt.cpp"
+    if not fsc_h.is_file() or not fsc_c.is_file():
+        raise RuntimeError("Missing system/vold/FsCrypt.{h,cpp}")
+    fhs = fsc_h.read_text(encoding="utf-8")
+    if "fscrypt_reload_de_keys" not in fhs:
+        anchor_fh = "bool fscrypt_init_user0();\n"
+        if anchor_fh not in fhs:
+            raise RuntimeError("Anchor not found in FsCrypt.h: fscrypt_init_user0")
+        fsc_h.write_text(fhs.replace(anchor_fh, anchor_fh + "bool fscrypt_reload_de_keys();\n", 1), encoding="utf-8")
+    fcs = fsc_c.read_text(encoding="utf-8")
+    if "fscrypt_reload_de_keys" not in fcs:
+        anchor_fc = "bool fscrypt_init_user0() {"
+        if anchor_fc not in fcs:
+            raise RuntimeError("Anchor not found in FsCrypt.cpp: fscrypt_init_user0")
+        reload_fn = (
+            "bool fscrypt_reload_de_keys() {\n"
+            "    return android::vold::restoreCachedKeys(DATA_MNT_POINT);\n"
+            "}\n\n"
+        )
+        fsc_c.write_text(fcs.replace(anchor_fc, reload_fn + anchor_fc, 1), encoding="utf-8")
+        print("Patched system/vold/FsCrypt.{h,cpp} (fscrypt_reload_de_keys)")
+
+    # 4. system/vold/KeystoreInfo.hpp & KeystoreInfo.cpp (safe sqlite3_backup snapshot helper)
+    kh = build_dir / "system/vold/KeystoreInfo.hpp"
+    kc = build_dir / "system/vold/KeystoreInfo.cpp"
+    if not kh.is_file() or not kc.is_file():
+        raise RuntimeError("Missing system/vold/KeystoreInfo.{hpp,cpp}")
+    khs = kh.read_text(encoding="utf-8")
+    if "backupDatabase" not in khs:
+        anchor_kh = "public:\n"
+        if anchor_kh not in khs:
+            raise RuntimeError("Anchor not found in KeystoreInfo.hpp: public:")
+        kh.write_text(khs.replace(anchor_kh, anchor_kh + "static bool backupDatabase(const char* source, const char* destination);\n", 1), encoding="utf-8")
+    kcs = kc.read_text(encoding="utf-8")
+    if "KeystoreInfo::backupDatabase" not in kcs:
+        inc_anchor = '#include "KeystoreInfo.hpp"\n'
+        fn_anchor = "std::string KeystoreInfo::uint2hex(int64_t num) {"
+        if inc_anchor not in kcs or fn_anchor not in kcs:
+            raise RuntimeError("Anchor not found in KeystoreInfo.cpp")
+        backup_fn = (
+            "\nbool KeystoreInfo::backupDatabase(const char* source, const char* destination) {\n"
+            "\tusing Database = std::unique_ptr<sqlite3, decltype(&sqlite3_close)>;\n"
+            "\tsqlite3* db = nullptr;\n"
+            "\tint rc = sqlite3_open_v2(source, &db, SQLITE_OPEN_READONLY, nullptr);\n"
+            "\tDatabase src(db, sqlite3_close);\n"
+            "\tif (rc != SQLITE_OK) {\n"
+            '\t\tfprintf(stderr, "Unable to open ROM Keystore database (%d)\\n", rc);\n'
+            "\t\treturn false;\n"
+            "\t}\n"
+            "\tdb = nullptr;\n"
+            "\trc = sqlite3_open_v2(destination, &db, SQLITE_OPEN_READWRITE, nullptr);\n"
+            "\tDatabase dst(db, sqlite3_close);\n"
+            "\tif (rc != SQLITE_OK) {\n"
+            '\t\tfprintf(stderr, "Unable to open recovery Keystore snapshot (%d)\\n", rc);\n'
+            "\t\treturn false;\n"
+            "\t}\n"
+            '\tsqlite3_backup* copy = sqlite3_backup_init(dst.get(), "main", src.get(), "main");\n'
+            "\tif (!copy) {\n"
+            '\t\tfprintf(stderr, "Unable to start Keystore snapshot: %s\\n", sqlite3_errmsg(dst.get()));\n'
+            "\t\treturn false;\n"
+            "\t}\n"
+            "\trc = sqlite3_backup_step(copy, -1);\n"
+            "\tconst int finish = sqlite3_backup_finish(copy);\n"
+            "\tif (rc != SQLITE_DONE || finish != SQLITE_OK) {\n"
+            '\t\tfprintf(stderr, "Unable to complete Keystore snapshot (%d, %d)\\n", rc, finish);\n'
+            "\t\treturn false;\n"
+            "\t}\n"
+            "\treturn true;\n"
+            "}\n\n"
+        )
+        kcs = kcs.replace(inc_anchor, "#include <memory>\n" + inc_anchor, 1).replace(fn_anchor, backup_fn + fn_anchor, 1)
+        kc.write_text(kcs, encoding="utf-8")
+        print("Patched system/vold/KeystoreInfo.{hpp,cpp} (sqlite3_backup snapshot)")
+
+    # 5. system/vold/Decrypt.h & Decrypt.cpp (reload DE keys + prepareKeystoreDatabase)
+    dh = build_dir / "system/vold/Decrypt.h"
+    dc = build_dir / "system/vold/Decrypt.cpp"
+    if not dh.is_file() or not dc.is_file():
+        raise RuntimeError("Missing system/vold/Decrypt.{h,cpp}")
+    dhs = dh.read_text(encoding="utf-8")
+    if "void copySqliteDb();" in dhs:
+        dh.write_text(dhs.replace("    void copySqliteDb();\n", "", 1), encoding="utf-8")
+    dcs = dc.read_text(encoding="utf-8")
+    if "prepareKeystoreDatabase" not in dcs:
+        old_copy = (
+            "\tvoid copySqliteDb() {\n"
+            '\t\tstd::string keystore_path = "/tmp/misc/keystore/";\n'
+            '\t\tstd::string dst = keystore_path + "persistent.sqlite";\n'
+            '\t\tstd::string src = "/data/misc/keystore/persistent.sqlite";\n'
+            "\t\tstd::ifstream srcif(src.c_str(), std::ios::binary);\n"
+            "\t\tstd::ofstream dstof(dst.c_str(), std::ios::binary);\n"
+            "\t\tprintf(\"copying '%s' to '%s'\\n\", src.c_str(), dst.c_str());\n"
+            "\t\tdstof << srcif.rdbuf();\n"
+            "\t\tsrcif.close();\n"
+            "\t\tdstof.close();\n"
+            "\t}"
+        )
+        new_prep = (
+            "\tstatic bool prepareKeystoreDatabase() {\n"
+            "\t\tstatic std::mutex mutex;\n"
+            "\t\tstatic bool prepared = false;\n"
+            "\t\tstd::lock_guard<std::mutex> lock(mutex);\n"
+            "\t\tif (prepared) return true;\n\n"
+            '\t\tconstexpr char directory[] = "/tmp/misc/keystore";\n'
+            '\t\tconstexpr char source[] = "/data/misc/keystore/persistent.sqlite";\n'
+            '\t\tconstexpr char destination[] = "/tmp/misc/keystore/persistent.sqlite";\n'
+            "\t\tTemporaryFile snapshot(directory);\n"
+            "\t\tif (snapshot.fd == -1) {\n"
+            '\t\t\tperror("Failed to create temporary Keystore database");\n'
+            "\t\t\treturn false;\n"
+            "\t\t}\n"
+            "\t\tif (!KeystoreInfo::backupDatabase(source, snapshot.path)) return false;\n"
+            "\t\tif (rename(snapshot.path, destination) != 0) {\n"
+            '\t\t\tperror("Failed to install recovery Keystore database");\n'
+            "\t\t\treturn false;\n"
+            "\t\t}\n"
+            "\t\tprepared = true;\n"
+            '\t\tputs("Prepared recovery Keystore database");\n'
+            "\t\treturn true;\n"
+            "\t}"
+        )
+        synth_anchor = 'bool Decrypt_User_Synth_Pass(const userid_t user_id, const std::string& Password) {\n\tprintf("Attempting to decrypt user\'s synthetic password\\n");\n'
+        synth_new = synth_anchor + "\tif (!android::keystore::prepareKeystoreDatabase()) return false;\n"
+        early_copy = "\t\tandroid::keystore::copySqliteDb(); // early copy db for keystore\n"
+        du_anchor = '    std::string filename;\n    bool Default_Password = (Password == "!");\n'
+        du_new = du_anchor + "\tif (!fscrypt_reload_de_keys()) return false;\n"
+        for a in ("#include <fstream>\n", old_copy, synth_anchor, early_copy, du_anchor):
+            if a not in dcs:
+                raise RuntimeError(f"Anchor not found in Decrypt.cpp: {a!r}")
+        dcs = (
+            dcs.replace("#include <fstream>\n", "#include <mutex>\n", 1)
+            .replace(old_copy, new_prep, 1)
+            .replace(synth_anchor, synth_new, 1)
+            .replace(early_copy, "", 1)
+            .replace(du_anchor, du_new, 1)
+        )
+        dc.write_text(dcs, encoding="utf-8")
+        print("Patched system/vold/Decrypt.{h,cpp} (snapshot prepareKeystoreDatabase + fscrypt_reload_de_keys)")
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit(f"Usage: {sys.argv[0]} <BUILD_DIR>")
@@ -284,6 +468,7 @@ def main() -> None:
     patch_mtp_device_info(build_dir)
     patch_maintainer_avatar_and_credits(build_dir)
     patch_lockscreen_swipe_and_gestures(build_dir)
+    patch_fbe_decryption_tulip(build_dir)
 
 
 if __name__ == "__main__":
