@@ -16,7 +16,7 @@
 
 ## 1. Аудит ядра A17 и аппаратных подсистем
 
-- **Встроенное ядро:** `Linux 4.19.325-cip136-st20-SouthWest-NG-0.23.0` (`prebuilt/Image.gz-dtb`, `19,428,196` байт).
+- **Встроенное ядро:** `Linux 4.19.325-cip136-st20-SouthWest-NG-0.23.0` (`prebuilt/Image.gz-dtb`, `19,428,196` байт, `GPL-2.0-only`). Установленный источник: `sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng` (ветка `bouquet`, коммит `53e100cb852422ab6d555e83b6b2d7f1b6276448`, поверх `pix106` `0.23.0`), AOSP Clang `22.0.2` (`r596125`), конфиг `sdm660_defconfig + whyred.config + tulip.config` (см. [`KERNEL_SOURCE.md`](KERNEL_SOURCE.md) и [`prebuilt/Image.gz-dtb.ikconfig`](../prebuilt/Image.gz-dtb.ikconfig); побайтовая воспроизводимость не проверялась).
 - **Обрезка до одного DTB (`ci/trim_dtb.py`):** вырезает лишние DTB и оставляет единственный профиль `tulip` `SDM 636 PM660 + PM660L MTP E7T`; CI проверяет SHA-256 ядра, строку версии, единственный DTB `E7T` внутри итогового `recovery.img`, длину cmdline `< 512` байт и сжатый ramdisk `<= 34,603,008` байт (`33 MiB`).
 - **Проверенные драйверы и HAL:**
   - Дисплей и сенсор: `mdss_dsi_nt36672a_e7t_shenchao_fhdplus_video` (`1080x2280`, `440 dpi`) + `NVTCapacitiveTouchScreen` (`NVT-ts`, `msmgpio 67`) с `TW_NO_SCREEN_BLANK := true` и `FOX_NO_BLANK_DT2W := 1`.

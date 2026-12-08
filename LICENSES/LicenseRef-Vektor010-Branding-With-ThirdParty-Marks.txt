@@ -1,0 +1,10 @@
+Project Banner Artwork Notice (`hero_orangefox_r12.jpg`)
+
+`assets/branding/hero_orangefox_r12.jpg` is a raster banner generated for the
+`OrangeFox-tulip-R12` README and release header.
+
+- It incorporates third-party brand themes, names, and mascot/device likenesses
+  associated with OrangeFox Recovery and Xiaomi / Redmi Note 6 Pro (`tulip`).
+- Third-party trademarks, logos, and brand marks remain the exclusive property
+  of their respective owners and are NOT relicensed under CC-BY-4.0 or any other
+  open-source license.

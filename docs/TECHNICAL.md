@@ -16,7 +16,7 @@
 
 ## 1. A17 Kernel & Hardware Subsystem Audit
 
-- **Bundled Kernel:** `Linux 4.19.325-cip136-st20-SouthWest-NG-0.23.0` (`prebuilt/Image.gz-dtb`, `19,428,196` bytes).
+- **Bundled Kernel:** `Linux 4.19.325-cip136-st20-SouthWest-NG-0.23.0` (`prebuilt/Image.gz-dtb`, `19,428,196` bytes, `GPL-2.0-only`). Source tree: `sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng` (`bouquet` @ `53e100cb852422ab6d555e83b6b2d7f1b6276448`, atop `pix106` `0.23.0`), built with AOSP Clang `22.0.2` (`r596125`) and `sdm660_defconfig + whyred.config + tulip.config` (see [`KERNEL_SOURCE.md`](KERNEL_SOURCE.md) & [`prebuilt/Image.gz-dtb.ikconfig`](../prebuilt/Image.gz-dtb.ikconfig); byte-for-byte reproducibility is not tested).
 - **Single-DTB Trimming (`ci/trim_dtb.py`):** Strips multi-DTB entries down to the single `tulip` `SDM 636 PM660 + PM660L MTP E7T` DTB; CI verifies exact SHA-256, version string, single `E7T` DTB inside `recovery.img`, `cmdline < 512` bytes, and compressed ramdisk `<= 34,603,008` bytes (`33 MiB`).
 - **Verified Drivers & HALs:**
   - Display & Touch: `mdss_dsi_nt36672a_e7t_shenchao_fhdplus_video` (`1080x2280`, `440 dpi`) + `NVTCapacitiveTouchScreen` (`NVT-ts`, `msmgpio 67`) with `TW_NO_SCREEN_BLANK := true` and `FOX_NO_BLANK_DT2W := 1`.

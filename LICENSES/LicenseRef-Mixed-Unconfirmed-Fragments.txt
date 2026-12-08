@@ -1,0 +1,13 @@
+Mixed & Unconfirmed Patch Fragments Notice (`ci/apply_ci_patches.py`)
+
+`ci/apply_ci_patches.py` combines:
+1. Build/CI wrapper code written by Vektor010 (2026) targeting AOSP/Soong and
+   OrangeFox Recovery (`GPL-3.0-or-later` upstream target).
+2. FBEv2 decryption patch fragments in `patch_fbe_decryption_tulip` ported from
+   patches authored by `xyz-sundram <sundaramxd@outlook.com>` (`ofox-bouquet-main/patches/`),
+   which carried commit authorship metadata but NO explicit `SPDX-License-Identifier`
+   or standalone `LICENSE` file in their source bundle.
+
+Because individual fragment origins carry mixed or unconfirmed upstream licenses,
+this file cannot yet be assigned a single clean SPDX license (`GPL-3.0-or-later`
+or `Apache-2.0`) until upstream patch licensing from `xyz-sundram` is confirmed.

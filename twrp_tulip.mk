@@ -1,5 +1,9 @@
 #
-# Copyright (C) 2026 Vektor010 / OrangeFox Recovery Project
+# Copyright (C) 2020 The Android Open Source Project
+# Copyright (C) 2020 The TWRP Open Source Project
+# Copyright (C) 2020 SebaUbuntu's TWRP device tree generator
+# Copyright (C) 2019-2023 The OrangeFox Recovery Project
+# Copyright (C) 2026 Vektor010
 # SPDX-License-Identifier: Apache-2.0
 #
 # Xiaomi Redmi Note 6 Pro (tulip) - OrangeFox R12.0 (fox_16.0)

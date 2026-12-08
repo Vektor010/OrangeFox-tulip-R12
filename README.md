@@ -374,7 +374,14 @@ The easiest way to build your own image without local Linux setup is **GitHub Ac
 <a id="license"></a>
 ## 📄 License
 
-This repository does not bundle a separate root `LICENSE` file; the device tree and recovery build scripts operate under the open-source licenses of upstream **TWRP (Apache-2.0)**, **OrangeFox Recovery (GNU GPL-3.0)**, and **Linux kernel (GPL-2.0)**.
+This repository uses the **REUSE (`v3.3`)** multi-license model — see [`LICENSE`](LICENSE), [`REUSE.toml`](REUSE.toml), [`LICENSES/`](LICENSES/), and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md):
+
+- **CI Scripts, `device.mk` & OrangeFox Recovery Integration:** [`GPL-3.0-or-later`](LICENSES/GPL-3.0-or-later.txt) (for `device.mk`, `ci/trim_dtb.py`, `.github/workflows/build_ofox.yml`, and compiled OrangeFox recovery images per [`gitlab.com/OrangeFox`](https://gitlab.com/OrangeFox)).
+- **Makefiles With Inline SPDX Headers:** [`Apache-2.0`](LICENSES/Apache-2.0.txt) ONLY on files carrying inline `Apache-2.0` SPDX headers (`Android.bp`, `Android.mk`, `AndroidProducts.mk`, `BoardConfig.mk`, `fox_tulip.mk`, `twrp_tulip.mk`, `vendorsetup.sh`, with restored upstream AOSP/TWRP/SebaUbuntu/OrangeFox copyright notices); files without inline SPDX (`recovery.fstab`, `system.prop`, `twrp.flags`, `system/etc/vintf/*`) remain **`UNKNOWN`** ([`LicenseRef-Unconfirmed-Upstream`](LICENSES/LicenseRef-Unconfirmed-Upstream.txt)), and [`ci/apply_ci_patches.py`](ci/apply_ci_patches.py) stays **`PENDING`** (`xyz-sundram` patch license unconfirmed).
+- **Recovery Init Scripts:** [`BSD-3-Clause`](LICENSES/BSD-3-Clause.txt) on `recovery/root/init.recovery.qcom.rc` and `recovery/root/init.recovery.usb.rc` (`The Linux Foundation`, `OrangeFox`, `Vektor010`).
+- **Prebuilt Kernel (`prebuilt/Image.gz-dtb` & `.ikconfig`):** [`GPL-2.0-only`](LICENSES/GPL-2.0-only.txt) — source identified at [`sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng`](https://github.com/sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng) (`bouquet`, commit `53e100cb852422ab6d555e83b6b2d7f1b6276448`, `xyz-sundram` atop `pix106` `0.23.0`); details in [`docs/KERNEL_SOURCE.md`](docs/KERNEL_SOURCE.md). Byte-for-byte reproducibility is **not verified** and GPL-2.0 Section 3 release source bundle mirroring remains **`PENDING`**.
+- **Original Documentation & Original Vector SVGs (`README*.md`, `docs/`, `assets/branding/*.svg`):** [`CC-BY-4.0`](LICENSES/CC-BY-4.0.txt) *(third-party OrangeFox/Xiaomi marks in `hero_orangefox_r12.jpg` and personal portrait `maintainer.png` are excluded).*
+- **Proprietary Vendor Blobs (`recovery/root/` ELF binaries & vendor VINTF):** **`PENDING`** — Proprietary to Qualcomm Technologies, Inc. / Xiaomi Inc. ([`LicenseRef-Proprietary-Qualcomm-Xiaomi`](LICENSES/LicenseRef-Proprietary-Qualcomm-Xiaomi.txt)); listing them in `THIRD_PARTY_NOTICES.md` grants **NO redistribution permission**.
 
 ---
 

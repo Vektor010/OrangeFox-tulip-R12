@@ -1,0 +1,112 @@
+version = 1
+SPDX-PackageName = "OrangeFox-tulip-R12"
+SPDX-PackageSupplier = "Vektor010 (Skylake159)"
+SPDX-PackageDownloadLocation = "https://github.com/Vektor010/OrangeFox-tulip-R12"
+
+# Note: Inline SPDX-tagged files keep their inline headers directly:
+# - Apache-2.0: Android.bp, Android.mk, AndroidProducts.mk, BoardConfig.mk,
+#   fox_tulip.mk, twrp_tulip.mk, vendorsetup.sh
+# - GPL-3.0-or-later: device.mk, ci/trim_dtb.py
+# - BSD-3-Clause: recovery/root/init.recovery.qcom.rc,
+#   recovery/root/init.recovery.usb.rc
+# Files in LICENSES/ and .gitignore patterns are excluded per REUSE Spec 3.3.
+
+# CI workflow & gitignore (authored by Vektor010 for OrangeFox CI)
+[[annotations]]
+path = [
+    ".github/workflows/build_ofox.yml",
+    ".gitignore",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Vektor010"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Mixed wrapper + unconfirmed-license FBEv2 patch fragments from xyz-sundram
+[[annotations]]
+path = "ci/apply_ci_patches.py"
+precedence = "closest"
+SPDX-FileCopyrightText = [
+    "2026 Vektor010",
+    "2026 xyz-sundram <sundaramxd@outlook.com>",
+]
+SPDX-License-Identifier = "LicenseRef-Mixed-Unconfirmed-Fragments"
+
+# Device/recovery configs without inline SPDX or confirmed upstream license -> UNKNOWN
+[[annotations]]
+path = [
+    "recovery.fstab",
+    "system.prop",
+    "recovery/root/system/etc/twrp.flags",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "NONE"
+SPDX-License-Identifier = "LicenseRef-Unconfirmed-Upstream"
+
+[[annotations]]
+path = [
+    "recovery/root/system/etc/vintf/manifest.xml",
+    "recovery/root/system/etc/vintf/compatibility_matrix.xml",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "NONE"
+SPDX-License-Identifier = "LicenseRef-Unconfirmed-Upstream"
+
+# Prebuilt Linux kernel binary & extracted runtime config (GPL-2.0-only, NOT repo-wide)
+[[annotations]]
+path = [
+    "prebuilt/Image.gz-dtb",
+    "prebuilt/Image.gz-dtb.ikconfig",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = [
+    "Linux Kernel Contributors",
+    "pix106 (SouthWest-NG 0.23.0)",
+    "xyz-sundram <sundaramxd@outlook.com> (bouquet commit 53e100cb852422ab6d555e83b6b2d7f1b6276448)",
+]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+# Proprietary Qualcomm / Xiaomi vendor blobs & vendor VINTF (no redistribution license granted)
+[[annotations]]
+path = [
+    "recovery/root/system/bin/**",
+    "recovery/root/system/lib64/**",
+    "recovery/root/vendor/**",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = [
+    "Qualcomm Technologies, Inc.",
+    "Xiaomi Inc.",
+]
+SPDX-License-Identifier = "LicenseRef-Proprietary-Qualcomm-Xiaomi"
+
+# Original documentation & original vector graphics created by Vektor010
+[[annotations]]
+path = [
+    "README.md",
+    "README.ru.md",
+    "docs/TECHNICAL.md",
+    "docs/TECHNICAL.ru.md",
+    "docs/KERNEL_SOURCE.md",
+    "THIRD_PARTY_NOTICES.md",
+    "assets/branding/cyber_60fps_divider.svg",
+    "assets/branding/fbev2_chain_en.svg",
+    "assets/branding/fbev2_chain_ru.svg",
+    "LICENSE",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Vektor010 (Skylake159)"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Hero banner (contains OrangeFox / Xiaomi visual marks -> NOT CC-BY-4.0)
+[[annotations]]
+path = "assets/branding/hero_orangefox_r12.jpg"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Vektor010; OrangeFox & Xiaomi marks belong to respective owners"
+SPDX-License-Identifier = "LicenseRef-Vektor010-Branding-With-ThirdParty-Marks"
+
+# Personal maintainer portrait avatar -> reserved
+[[annotations]]
+path = "assets/branding/maintainer.png"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Skylake159 (Vektor010)"
+SPDX-License-Identifier = "LicenseRef-Maintainer-Portrait-Reserved"

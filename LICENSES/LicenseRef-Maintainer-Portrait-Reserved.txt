@@ -1,0 +1,9 @@
+Personal Likeness & Third-Party Asset Notice (`maintainer.png`)
+
+`assets/branding/maintainer.png` is the personal portrait avatar provided by the
+project maintainer (`Skylake159` / `Vektor010`) strictly for display inside the
+About screen of this recovery build.
+
+No general open-source or Creative Commons license (such as CC-BY-4.0 or GPL-3.0)
+is granted for third-party redistribution, modification, or commercial reuse of
+this portrait likeness without explicit permission from the maintainer.

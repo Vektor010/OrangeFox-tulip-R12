@@ -1,0 +1,75 @@
+MULTI-LICENSE REPOSITORY NOTICE — OrangeFox-tulip-R12
+
+This repository follows the REUSE Specification (v3.3) and contains software,
+configurations, patch scripts, documentation, graphics, kernel binaries, and
+vendor blobs governed by DIFFERENT licenses and audit statuses. No single open-source
+license applies automatically to every file in this repository.
+
+See `REUSE.toml`, `LICENSES/`, and `THIRD_PARTY_NOTICES.md` for per-file licenses,
+upstream copyright notices, and open compliance gaps.
+
+Component Summary:
+
+1. OrangeFox Upstream Recovery Core, Device Makefile & CI Tooling (`GPL-3.0-or-later`)
+   - Text: `LICENSES/GPL-3.0-or-later.txt`
+   - Scope: `device.mk` (restored `2019-2022 The OrangeFox Recovery Project` +
+     `2026 Vektor010`), CI tooling authored by Vektor010
+     (`.github/workflows/build_ofox.yml`, `ci/trim_dtb.py`, `.gitignore`), and
+     compiled OrangeFox recovery images distributed under OrangeFox Recovery
+     Project (`https://gitlab.com/OrangeFox`) GPL-3.0-or-later terms.
+
+2. Device Tree Makefiles Carrying Inline `Apache-2.0` SPDX Headers (`Apache-2.0`)
+   - Text: `LICENSES/Apache-2.0.txt`
+   - Scope: `Android.bp`, `Android.mk`, `AndroidProducts.mk`, `BoardConfig.mk`,
+     `fox_tulip.mk`, `twrp_tulip.mk`, and `vendorsetup.sh`. Upstream AOSP, TWRP,
+     SebaUbuntu, and OrangeFox copyright notices matching `ofox-bouquet-main`
+     are restored and preserved alongside `2026 Vektor010`.
+
+3. Recovery Init Scripts With Upstream Linux Foundation Notice (`BSD-3-Clause`)
+   - Text: `LICENSES/BSD-3-Clause.txt`
+   - Scope: `recovery/root/init.recovery.qcom.rc` and
+     `recovery/root/init.recovery.usb.rc`, carrying restored `The Linux Foundation`
+     (`2011-2016` / `2017-2018`), `The OrangeFox Recovery Project` (`2019-2022`),
+     and `2026 Vektor010` notices under `BSD-3-Clause`.
+
+4. Mixed & Unconfirmed Patch Fragments (`ci/apply_ci_patches.py`) — `PENDING`
+   - Identifier: `LicenseRef-Mixed-Unconfirmed-Fragments`
+   - Combines CI wrapper code authored by Vektor010 targeting OrangeFox
+     (`GPL-3.0-or-later`) with FBEv2 decryption patch fragments ported from
+     `xyz-sundram` (`ofox-bouquet-main/patches/`) whose upstream license and
+     permission remain `PENDING` / unconfirmed.
+
+5. Configs & System VINTF Without Confirmed License (`UNKNOWN`)
+   - Identifier: `LicenseRef-Unconfirmed-Upstream`
+   - Covers `recovery.fstab`, `system.prop`, `recovery/root/system/etc/twrp.flags`,
+     and `recovery/root/system/etc/vintf/*`.
+   - Do NOT assume Apache-2.0 or GPL-3.0-or-later until upstream license and
+     copyright headers are confirmed.
+
+6. Prebuilt Linux Kernel Binary & Config (`prebuilt/Image.gz-dtb`, `prebuilt/Image.gz-dtb.ikconfig` — `GPL-2.0-only`)
+   - Text: `LICENSES/GPL-2.0-only.txt` (`GPL-2.0 WITH Linux-syscall-note`)
+   - Scope: Applies ONLY to `prebuilt/Image.gz-dtb` and `prebuilt/Image.gz-dtb.ikconfig`
+     (NOT spread to the rest of this repository).
+   - Source Identification: `sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng`,
+     branch `bouquet`, commit `53e100cb852422ab6d555e83b6b2d7f1b6276448`
+     (`xyz-sundram <sundaramxd@outlook.com>` atop `pix106` SouthWest-NG `0.23.0`);
+     configs `sdm660_defconfig` + `whyred.config` + `tulip.config`; toolchain
+     AOSP Clang 22.0.2 (`r596125`); DTB trimming helper `ci/trim_dtb.py` (`GPL-3.0-or-later`).
+     See `docs/KERNEL_SOURCE.md`.
+   - Status: Source identified (`REPRODUCIBILITY NOT TESTED` on Windows host;
+     GPL-2.0 Section 3 release source bundle/mirroring remains `PENDING` alongside binary releases).
+
+7. Original Documentation & Vector Diagrams (`CC-BY-4.0`)
+   - Text: `LICENSES/CC-BY-4.0.txt`
+   - Applies ONLY to original `Vektor010` text docs (`README*.md`, `docs/TECHNICAL*.md`,
+     `docs/KERNEL_SOURCE.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE`, `REUSE.toml`) and original SVGs
+     (`cyber_60fps_divider.svg`, `fbev2_chain_en.svg`, `fbev2_chain_ru.svg`).
+   - Explicitly EXCLUDES third-party marks/logos in `hero_orangefox_r12.jpg`
+     (`LicenseRef-Vektor010-Branding-With-ThirdParty-Marks`) and personal portrait
+     `maintainer.png` (`LicenseRef-Maintainer-Portrait-Reserved`).
+
+8. Proprietary Vendor Blobs (`recovery/root/system/bin/*`, `*.so`, `vendor/etc/vintf/*`) — `PENDING`
+   - Identifier: `LicenseRef-Proprietary-Qualcomm-Xiaomi`
+   - Copyright: Qualcomm Technologies, Inc. / Xiaomi Inc.
+   - Redistribution rights are NOT confirmed (`PENDING` / no redistribution license).
+   - Neither `REUSE.toml` nor `THIRD_PARTY_NOTICES.md` grants redistribution rights.

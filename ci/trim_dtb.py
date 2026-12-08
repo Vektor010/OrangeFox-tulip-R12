@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 Vektor010
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Keep only DTBs matching the given Qualcomm msm-id(s) inside an Image.gz-dtb.
 
 Usage: trim_dtb.py <Image.gz-dtb> <msm-id> [<msm-id> ...]

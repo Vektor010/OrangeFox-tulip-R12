@@ -1,0 +1,18 @@
+Proprietary Vendor Binaries Notice (Qualcomm Technologies, Inc. / Xiaomi Inc.)
+
+The prebuilt ELF binaries, shared libraries, and vendor VINTF manifests located
+under `recovery/root/` (including `qseecomd`, `android.hardware.keymaster@3.0-service`,
+`android.hardware.gatekeeper@1.0-service`, Qualcomm QSEE/Keymaster/Gatekeeper/DRM/RPMB/SSD
+shared libraries under `recovery/root/system/lib64/` and `recovery/root/vendor/lib64/`,
+and vendor VINTF files under `recovery/root/vendor/etc/vintf/`) are proprietary binary
+components extracted from device firmware / `ofox-bouquet-main` for Xiaomi Redmi Note 6 Pro (`tulip`).
+
+1. No Open-Source License Applies:
+   These files are NOT licensed under GNU GPL-3.0-or-later, GNU GPL-2.0-only, Apache-2.0,
+   or CC-BY-4.0. All copyrights and intellectual property rights remain exclusively with
+   Qualcomm Technologies, Inc., Xiaomi Inc., and their respective licensors.
+
+2. No Redistribution Grant:
+   Inclusion or documentation of these files in `REUSE.toml` or `THIRD_PARTY_NOTICES.md`
+   identifies origin only and does NOT grant any copyright license, patent license, or
+   legal permission to redistribute, modify, or sublicense these proprietary binaries.

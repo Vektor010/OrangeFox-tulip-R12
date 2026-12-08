@@ -372,7 +372,14 @@ fastboot flash system gsi_system.img
 <a id="license"></a>
 ## 📄 Лицензия
 
-В корне репозитория нет отдельного файла `LICENSE`; дерево устройства и скрипты сборки распространяются в рамках открытых лицензий **TWRP (Apache-2.0)**, **OrangeFox Recovery (GNU GPL-3.0)** и **ядра Linux (GPL-2.0)**.
+Репозиторий использует многолицензионную схему **REUSE (`v3.3`)** — подробности в [`LICENSE`](LICENSE), [`REUSE.toml`](REUSE.toml), [`LICENSES/`](LICENSES/) и [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md):
+
+- **CI-скрипты сборки, `device.mk` и дистрибуция OrangeFox:** [`GPL-3.0-or-later`](LICENSES/GPL-3.0-or-later.txt) (для `device.mk`, `ci/trim_dtb.py`, `.github/workflows/build_ofox.yml` и собранных образов OrangeFox согласно [`gitlab.com/OrangeFox`](https://gitlab.com/OrangeFox)).
+- **Файлы дерева со встроенным `Apache-2.0`:** [`Apache-2.0`](LICENSES/Apache-2.0.txt) только для файлов со встроенным `Apache-2.0` SPDX-заголовком (`Android.bp`, `Android.mk`, `AndroidProducts.mk`, `BoardConfig.mk`, `fox_tulip.mk`, `twrp_tulip.mk`, `vendorsetup.sh`, с восстановленными upstream-копирайтами AOSP/TWRP/SebaUbuntu/OrangeFox); конфиги без SPDX (`recovery.fstab`, `system.prop`, `twrp.flags`, `system/etc/vintf/*`) имеют статус **`UNKNOWN`** ([`LicenseRef-Unconfirmed-Upstream`](LICENSES/LicenseRef-Unconfirmed-Upstream.txt)), а [`ci/apply_ci_patches.py`](ci/apply_ci_patches.py) остаётся в статусе **`PENDING`** (лицензия фрагментов `xyz-sundram` не подтверждена).
+- **Инициализационные скрипты (`init.recovery`):** [`BSD-3-Clause`](LICENSES/BSD-3-Clause.txt) для `recovery/root/init.recovery.qcom.rc` и `recovery/root/init.recovery.usb.rc` (`The Linux Foundation`, `OrangeFox`, `Vektor010`).
+- **Встроенное ядро (`prebuilt/Image.gz-dtb` и `.ikconfig`):** [`GPL-2.0-only`](LICENSES/GPL-2.0-only.txt) — источник установлен: [`sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng`](https://github.com/sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng) (ветка `bouquet`, коммит `53e100cb852422ab6d555e83b6b2d7f1b6276448`, автор `xyz-sundram` поверх `pix106` `0.23.0`); подробности в [`docs/KERNEL_SOURCE.md`](docs/KERNEL_SOURCE.md). Побайтовая воспроизводимость **не проверялась**, прикрепление полного исходного архива к релизу по GPL-2.0 Section 3 остаётся в статусе **`PENDING`**.
+- **Оригинальная документация и векторные SVG (`README*.md`, `docs/`, `assets/branding/*.svg`):** [`CC-BY-4.0`](LICENSES/CC-BY-4.0.txt) *(сторонние знаки OrangeFox/Xiaomi в `hero_orangefox_r12.jpg` и портрет `maintainer.png` исключены).*
+- **Проприетарные vendor-бинарники (`recovery/root/`):** **`PENDING`** — собственность Qualcomm Technologies, Inc. / Xiaomi Inc. ([`LicenseRef-Proprietary-Qualcomm-Xiaomi`](LICENSES/LicenseRef-Proprietary-Qualcomm-Xiaomi.txt)); запись в `THIRD_PARTY_NOTICES.md` **НЕ** даёт права на распространение.
 
 ---
 

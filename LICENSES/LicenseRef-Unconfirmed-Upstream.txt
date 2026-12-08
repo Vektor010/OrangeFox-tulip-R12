@@ -1,0 +1,7 @@
+Unconfirmed License Notice (UNKNOWN)
+
+Files carrying this identifier inside `REUSE.toml` do not currently contain
+an inline `SPDX-License-Identifier` or verified upstream license file.
+
+Do NOT assume Apache-2.0, GPL-3.0-or-later, or any permissive license until
+their exact upstream origin and copyright holders are confirmed and documented.
