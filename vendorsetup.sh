@@ -24,14 +24,15 @@ if [ "$1" = "$FDEVICE" ] || [ "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export LC_ALL="C.UTF-8"
     export ALLOW_MISSING_DEPENDENCIES=true
     export FOX_VANILLA_BUILD=1
-    export OF_MAINTAINER="${OF_MAINTAINER:-Vektor010}"
+    export OF_MAINTAINER="Skylake159"
+    export FOX_NO_BLANK_DT2W=1
     export TARGET_DEVICE_ALT="tulip,tulip_global,twolip"
     export FOX_RECOVERY_INSTALL_PARTITION="/dev/block/bootdevice/by-name/recovery"
     export FOX_RECOVERY_SYSTEM_PARTITION="/dev/block/mapper/system"
     export FOX_RECOVERY_VENDOR_PARTITION="/dev/block/mapper/vendor"
     export FOX_DELETE_AROMAFM=1
     export FOX_DELETE_INITD_ADDON=1
-    export FOX_ENABLE_APP_MANAGER=1
+    export FOX_ENABLE_APP_MANAGER=0
     export FOX_USE_BASH_SHELL=1
     export FOX_ASH_IS_BASH=1
     export FOX_USE_SED_BINARY=1

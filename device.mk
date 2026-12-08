@@ -11,6 +11,11 @@ PRODUCT_CHECK_PREBUILT_MAX_PAGE_SIZE := false
 # dynamic partitions are accepted by build validation.
 PRODUCT_SHIPPING_API_LEVEL := 27
 
+# Non-A/B device: disable A/B updater flags so AOSP 16+ does not inject
+# update_engine_sideload / bootctl / slot suffixes into dynamic mapper paths.
+AB_OTA_UPDATER := false
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+
 # Retrofit Dynamic Partitions
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 PRODUCT_RETROFIT_DYNAMIC_PARTITIONS := true

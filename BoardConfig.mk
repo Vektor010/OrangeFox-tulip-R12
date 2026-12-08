@@ -60,7 +60,7 @@ BOARD_MKBOOTIMG_ARGS += --kernel_offset $(BOARD_KERNEL_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_TAGS_OFFSET)
 
-BOARD_KERNEL_CMDLINE := console=ttyMSM0,115200n8 androidboot.console=ttyMSM0 earlycon=msm_serial_dm,0xc170000 androidboot.hardware=qcom user_debug=31 msm_rtb.filter=0x37 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 service_locator.enable=1 swiotlb=2048 androidboot.configfs=true androidboot.usbcontroller=a800000.dwc3 firmware_class.path=/vendor/firmware_mnt/image loop.max_part=7 androidboot.selinux=permissive androidboot.boot_devices=soc/c0c4000.sdhci androidboot.super_partition=system buildvariant=eng
+BOARD_KERNEL_CMDLINE := console=ttyMSM0,115200n8 androidboot.console=ttyMSM0 earlycon=msm_serial_dm,0xc170000 androidboot.hardware=qcom user_debug=31 msm_rtb.filter=0x37 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 service_locator.enable=1 androidboot.configfs=true androidboot.usbcontroller=a800000.dwc3 androidboot.selinux=permissive androidboot.boot_devices=soc/c0c4000.sdhci androidboot.super_partition=system buildvariant=eng
 
 # Keep gzip ramdisk & AVB disabled for tulip bootloader/4.19 compatibility
 BOARD_RAMDISK_USE_LZ4 := false
@@ -122,20 +122,22 @@ TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
 TW_DEFAULT_BRIGHTNESS := 1433
 TW_MAX_BRIGHTNESS := 4095
 TW_NO_SCREEN_BLANK := true
-TW_SCREEN_BLANK_ON_BOOT := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_EXCLUDE_DEFAULT_USB_INIT := true
+TW_HAS_MTP := true
+TW_USE_LEGACY_BATTERY_SERVICES := true
 TW_USE_TOOLBOX := true
+TARGET_USES_MKE2FS := true
 TW_INCLUDE_NTFS_3G := true
 TW_INCLUDE_FASTBOOTD := true
 TW_INCLUDE_RESETPROP := true
 TW_INCLUDE_LIBRESETPROP := true
 TW_INCLUDE_REPACKTOOLS := true
 TW_EXCLUDE_APEX := true
-TW_EXTRA_LANGUAGES := true
-TW_SUPPORT_INPUT_AIDL_HAPTICS := true
+TW_EXCLUDE_LPDUMP := true
+TW_EXTRA_LANGUAGES := false
 TW_USE_SERIALNO_PROPERTY_FOR_DEVICE_ID := true
-TW_DEVICE_VERSION := Xiaomi_Redmi_Note_6_Pro_tulip
+TW_DEVICE_VERSION := R12.0_Skylake159
 
 # Debugging
 TARGET_USES_LOGD := true
@@ -152,5 +154,6 @@ BOOT_SECURITY_PATCH := 2026-11-01
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 
 # OrangeFox build configuration (included so OF_* reach Soong bridge & orangefox.mk)
+-include bootable/recovery/orangefox_soong.mk
 -include $(DEVICE_PATH)/fox_tulip.mk
 -include $(DEVICE_PATH)/ci_overrides.mk

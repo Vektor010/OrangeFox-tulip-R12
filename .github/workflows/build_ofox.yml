@@ -169,7 +169,16 @@ jobs:
           cp -a "${DEVSRC}/prebuilt/Image.gz-dtb" "${T}/prebuilt/Image.gz-dtb"
           cp -a "${DEVSRC}/recovery/root" "${T}/recovery/root"
 
-          # Overlay our clean fixed tulip configs, fstab & twrp.flags on top
+          # Remove broken/incompatible upstream vibrator blobs & legacy USB rc before overlay
+          rm -f "${T}/recovery/root/init.recovery.usb.rc" \
+                "${T}/recovery/root/system/bin/vendor.qti.hardware.vibrator.service" \
+                "${T}/recovery/root/vendor/etc/init/vendor.qti.hardware.vibrator.service.rc" \
+                "${T}/recovery/root/vendor/etc/vintf/manifest/vendor.qti.hardware.vibrator.service.xml" \
+                "${T}/recovery/root/vendor/lib64/libqtivibratoreffect.so" \
+                "${T}/recovery/root/vendor/lib64/vendor.qti.hardware.vibrator.impl.so" \
+                "${T}/recovery/root/vendor/firmware/tas2557_uCDSP.bin"
+
+          # Overlay our clean fixed tulip configs, USB FunctionFS init, fstab & twrp.flags
           rsync -a --exclude='.git' --exclude='.github' --exclude='ci' --exclude='assets' --exclude='README*' \
             "${GITHUB_WORKSPACE}/device_tree/" "${T}/"
 
@@ -204,7 +213,8 @@ jobs:
 
           export FOX_BUILD_DEVICE="tulip"
           export FOX_BUILD_TYPE="${BUILD_TYPE}"
-          export OF_MAINTAINER="Vektor010"
+          export OF_MAINTAINER="Skylake159"
+          export FOX_NO_BLANK_DT2W="1"
 
           if [ "${SKIP_FBE}" = "true" ]; then
             export OF_SKIP_FBE_DECRYPTION=1
@@ -282,6 +292,19 @@ jobs:
             exit 1
           fi
 
+          python3 - "${MAIN_IMG}" <<'PYEOF'
+import struct, sys
+data = open(sys.argv[1], "rb").read(2048)
+magic, ksize, kaddr, rsize, raddr, ssize, saddr, tags, pagesize, hdr_ver, os_ver = struct.unpack("<8s10I", data[:48])
+cmdline = data[64:576].split(b"\x00", 1)[0].decode("ascii", "replace")
+print(f"Boot header: magic={magic!r} kernel={ksize} ramdisk_gz={rsize} pagesize={pagesize} hdr_ver={hdr_ver}")
+print(f"Cmdline ({len(cmdline)} chars): {cmdline}")
+if rsize > 34603008:
+    raise SystemExit(f"ERROR: compressed ramdisk {rsize} exceeds tulip safe 33 MiB boot limit (34603008)")
+if len(cmdline) >= 512:
+    raise SystemExit(f"ERROR: cmdline length {len(cmdline)} reaches 512 byte header limit")
+PYEOF
+
           for f in "${IMGS[@]}" "${ZIPS[@]}" "${OUT}"/OrangeFox-*.md5; do
             [ -f "$f" ] && cp -p "$f" "${ART}/"
           done
@@ -289,6 +312,7 @@ jobs:
 
           cd "${ART}"
           md5sum * > MD5SUMS.txt
+          sha256sum *.img *.zip 2>/dev/null > SHA256SUMS.txt || sha256sum * > SHA256SUMS.txt
           IMG_NAME=$(ls -1 OrangeFox-*.img 2>/dev/null | head -n1 || echo "recovery.img")
           ZIP_NAME=$(ls -1 OrangeFox-*.zip 2>/dev/null | head -n1 || true)
           echo "img_size=${SIZE}" >> "${GITHUB_OUTPUT}"
@@ -297,6 +321,7 @@ jobs:
           echo "build_date=$(date -u +%Y%m%d-%H%M)" >> "${GITHUB_OUTPUT}"
           ls -lh "${ART}"
           cat MD5SUMS.txt
+          cat SHA256SUMS.txt
 
       - name: Upload build diagnostics on failure
         if: failure() || cancelled()
@@ -327,15 +352,18 @@ jobs:
           body: |
             ## OrangeFox R12.0 Unofficial for Xiaomi Redmi Note 6 Pro (`tulip`)
 
+            - **Maintainer:** `Skylake159`
             - **Manifest:** `${{ inputs.manifest_branch }}`
             - **FBE Skip (`OF_SKIP_FBE_DECRYPTION`):** `${{ inputs.skip_fbe_decryption }}`
             - **Image file:** `${{ steps.package.outputs.img_name }}` (`${{ steps.package.outputs.img_size }}` bytes / max `67108864`)
             - **ZIP file:** `${{ steps.package.outputs.zip_name }}`
             - **Fixes included:**
-              - F2FS + EXT4 support on `/data` and `/cache` + `/metadata` (`/dev/block/by-name/logdump`)
-              - Accurate `tulip` `cust` retrofit size (`871,366,656` bytes) & safe `twrp.flags` (no accidental wipe on `cust` / `persist` / `modem`)
-              - 1080x2280 notch statusbar alignment & fixed `Redmi Note 6 Pro` model identity
-              - Trimmed `4.19` kernel DTBs (`msm-id 345` `E7T`) to fit the 64 MiB recovery limit
+              - Black (`#000000`) + Orange (`#ed6f02`) default theme & `Skylake159` maintainer metadata
+              - Fixed `NVT-ts` touchscreen wake/blanking (`FOX_NO_BLANK_DT2W`, removed `TW_SCREEN_BLANK_ON_BOOT`)
+              - Non-A/B dynamic partitions (`AB_OTA_UPDATER := false`), `ffs.mtp` FunctionFS MTP + ADB + FastbootD USB gadget
+              - `/cust` wipe/format support (unmaps DM extents safely) + source-level protection locking `modem`, `persist`, `efs` against wipe/format while preserving backup/restore
+              - Eliminated `qti-vibrator` crash loop, `health@2.x` spam, and bloated unused assets to keep ramdisk `<= 33 MiB` for `fastboot boot`
+              - SHA-256 checksums included in `SHA256SUMS.txt`
 
             ### Safe Test First (does not overwrite your current recovery)
             ```bash
