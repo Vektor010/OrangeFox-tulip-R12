@@ -7,9 +7,9 @@
 /recovery           emmc    /dev/block/bootdevice/by-name/recovery              flags=display="Recovery";backup=1;flashimg=1
 /splash             emmc    /dev/block/bootdevice/by-name/splash                flags=display="Boot Logo";backup=0;flashimg=1
 
-# Flashable logical image views (read-only backup/flashimg; never wipe physical super block members here)
-/system_image       emmc    /dev/block/bootdevice/by-name/system                flags=display="System Image";backup=0;flashimg=1
-/vendor_image       emmc    /dev/block/bootdevice/by-name/vendor                flags=display="Vendor Image";backup=0;flashimg=1
+# Flashable dynamic logical image targets (mapper nodes prevent overwriting physical super metadata)
+/system_image       emmc    /dev/block/mapper/system                            flags=display="System Image";backup=0;flashimg=1
+/vendor_image       emmc    /dev/block/mapper/vendor                            flags=display="Vendor Image";backup=0;flashimg=1
 
 # Custom & retrofit pool partition (selectable & formattable via standard Wipe checkbox;
 # active dm-* logical mappings are unmapped safely before formatting in partition.cpp)
