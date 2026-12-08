@@ -185,6 +185,96 @@ def patch_mtp_device_info(build_dir: pathlib.Path) -> None:
     print("Patched bootable/recovery/mtp/ffs/mtp_MtpServer.cpp (Manufacturer=Xiaomi, Model=Redmi Note 6 Pro)")
 
 
+def patch_maintainer_avatar_and_credits(build_dir: pathlib.Path) -> None:
+    avatar_src = build_dir / "device/xiaomi/tulip/assets/branding/maintainer.png"
+    # Note: rsync in workflow excludes 'assets', so CI also checks device_tree path directly
+    ci_avatar_src = build_dir.parent / "device_tree/assets/branding/maintainer.png"
+    src_file = avatar_src if avatar_src.is_file() else ci_avatar_src
+    if not src_file.is_file():
+        raise RuntimeError(f"Missing maintainer avatar PNG ({avatar_src} or {ci_avatar_src})")
+
+    avatar_dst = build_dir / "bootable/recovery/gui/theme/portrait_hdpi/images/Default/About/maintainer.png"
+    if not avatar_dst.parent.is_dir():
+        raise RuntimeError(f"Missing About image dir: {avatar_dst.parent}")
+    shutil.copyfile(src_file, avatar_dst)
+    print(f"Installed maintainer avatar {src_file.name} -> {avatar_dst}")
+
+    credits_candidates = [
+        p
+        for root in (build_dir / "bootable/recovery", build_dir / "vendor/recovery")
+        if root.is_dir()
+        for p in root.rglob("credits.txt")
+        if p.is_file()
+    ]
+    if not credits_candidates:
+        print("Warning: credits.txt not found under bootable/recovery or vendor/recovery")
+    for credits_txt in credits_candidates:
+        orig = credits_txt.read_text(encoding="utf-8", errors="ignore")
+        marker = "Maintainer: Skylake159"
+        if marker not in orig:
+            header = (
+                "Xiaomi Redmi Note 6 Pro (tulip) - OrangeFox R12.0 (A17 Kernel)\n"
+                "Maintainer: Skylake159 (Vektor010)\n"
+                "Repo: https://github.com/Vektor010/OrangeFox-tulip-R12\n"
+                "GitHub: https://github.com/Vektor010\n"
+                "Telegram: https://t.me/skylake159\n"
+                "Channel: https://t.me/nexcorepc\n"
+                "YouTube: https://www.youtube.com/@Skylake159\n"
+                "\n----------------------------------------\n\n"
+            )
+            credits_txt.write_text(header + orig, encoding="utf-8")
+            print(f"Prepended Skylake159 maintainer info to {credits_txt}")
+
+
+def patch_lockscreen_swipe_and_gestures(build_dir: pathlib.Path) -> None:
+    theme_dir = build_dir / "bootable/recovery/gui/theme/portrait_hdpi"
+    navbar_xml = theme_dir / "themes/navbar.xml"
+    vars_xml = theme_dir / "resources/vars.xml"
+    anywhere_xml = theme_dir / "pages/anywhere.xml"
+
+    if not navbar_xml.is_file() or not vars_xml.is_file() or not anywhere_xml.is_file():
+        raise RuntimeError(f"Missing theme lockscreen XML files under {theme_dir}")
+
+    # Show the visible "Swipe to unlock" slider by default instead of hidden 48px gesture zone
+    nav_src = navbar_xml.read_text(encoding="utf-8")
+    nav_new = (
+        '<?xml version="1.0"?>\n'
+        "<recovery>\n"
+        "\t<variables>\n"
+        '\t\t<variable name="navbar_disable" value="0"/>\n'
+        '\t\t<variable name="navbar_disable_add" value="0"/>\n'
+        '\t\t<variable name="screen_h" value="%screen_original_h%"/>\n'
+        '\t\t<variable name="real_gestures_enable" value="0"/>\n'
+        "\t</variables>\n"
+        "</recovery>\n"
+    )
+    navbar_xml.write_text(nav_new, encoding="utf-8")
+    print("Patched navbar.xml default (real_gestures_enable=0, classic visible Swipe-to-Unlock slider enabled)")
+
+    # Also enlarge bottom unlock gesture hitbox & lower swipe threshold in case user enables gesture mode later
+    vars_src = vars_xml.read_text(encoding="utf-8")
+    old_var = '<variable name="unlock_gest_y" value="%screen_original_h%-48"/>'
+    new_var = '<variable name="unlock_gest_y" value="%screen_original_h%-240"/>'
+    if old_var not in vars_src:
+        raise RuntimeError("Anchor not found in vars.xml: unlock_gest_y")
+    vars_xml.write_text(vars_src.replace(old_var, new_var, 1), encoding="utf-8")
+
+    any_src = anywhere_xml.read_text(encoding="utf-8")
+    old_gest = '<placement x="0" y="%unlock_gest_y%" w="%screen_w%" h="144"/>\n\t\t\t\t<fill color="#00000000"/>\n\t\t\t\t<settings side="0" sense="300" />'
+    new_gest = '<placement x="0" y="%unlock_gest_y%" w="%screen_w%" h="240"/>\n\t\t\t\t<fill color="#00000000"/>\n\t\t\t\t<settings side="0" sense="160" />'
+    if old_gest not in any_src:
+        # Handle CRLF if present
+        old_gest_crlf = old_gest.replace("\n", "\r\n")
+        new_gest_crlf = new_gest.replace("\n", "\r\n")
+        if old_gest_crlf not in any_src:
+            raise RuntimeError("Anchor not found in anywhere.xml: unlock_gest_y gesture")
+        any_src = any_src.replace(old_gest_crlf, new_gest_crlf, 1)
+    else:
+        any_src = any_src.replace(old_gest, new_gest, 1)
+    anywhere_xml.write_text(any_src, encoding="utf-8")
+    print("Patched vars.xml & anywhere.xml (unlock_gest_y=-240, h=240, sense=160)")
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit(f"Usage: {sys.argv[0]} <BUILD_DIR>")
@@ -193,6 +283,8 @@ def main() -> None:
     patch_black_orange_theme(build_dir)
     patch_partition_safety_and_cust(build_dir)
     patch_mtp_device_info(build_dir)
+    patch_maintainer_avatar_and_credits(build_dir)
+    patch_lockscreen_swipe_and_gestures(build_dir)
 
 
 if __name__ == "__main__":

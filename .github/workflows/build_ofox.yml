@@ -527,16 +527,24 @@ jobs:
           tag_name: ofox-r12-tulip-b${{ github.run_number }}
           name: OrangeFox R12.0 (${{ inputs.manifest_branch }}) for tulip - Build ${{ github.run_number }}
           body: |
+            <div align="center">
+              <a href="https://github.com/Vektor010">
+                <img src="https://raw.githubusercontent.com/Vektor010/OrangeFox-tulip-R12/main/assets/branding/avatar_skylake159.jpg" width="96" height="96" alt="Skylake159 / Vektor010"/>
+              </a>
+            </div>
+
             ## OrangeFox R12.0 Unofficial for Xiaomi Redmi Note 6 Pro (`tulip`)
 
-            - **Maintainer:** `Skylake159`
+            - **Maintainer:** `Skylake159` ([`Vektor010`](https://github.com/Vektor010))
+            - **Repository:** [`Vektor010/OrangeFox-tulip-R12`](https://github.com/Vektor010/OrangeFox-tulip-R12)
             - **Manifest:** `${{ inputs.manifest_branch }}`
             - **FBE Skip (`OF_SKIP_FBE_DECRYPTION`):** `${{ inputs.skip_fbe_decryption }}`
             - **Image file:** `${{ steps.package.outputs.img_name }}` (`${{ steps.package.outputs.img_size }}` bytes / max `67108864`)
             - **ZIP file:** `${{ steps.package.outputs.zip_name }}`
             - **Fixes included:**
               - Bundled live A17 kernel (`4.19.325-cip136-st20-SouthWest-NG-0.23.0`, trimmed to `E7T` `tulip` DTB)
-              - Black (`#000000`) + Orange (`#ed6f02`) default theme & `Skylake159` maintainer metadata
+              - Black (`#000000`) + Orange (`#ed6f02`) default theme, custom circular `Skylake159` About avatar & `@skylake159` credits
+              - Visible Lockscreen **Swipe-to-Unlock** slider enabled by default (`real_gestures_enable=0`) + enlarged fallback gesture hitbox (`240px`)
               - Fixed `NVT-ts` touchscreen wake/blanking (`FOX_NO_BLANK_DT2W`, removed `TW_SCREEN_BLANK_ON_BOOT`)
               - Legacy battery service (`TW_USE_LEGACY_BATTERY_SERVICES`, `/sys/class/power_supply/battery`) fixing `0%` battery reading
               - Non-A/B dynamic partitions (`AB_OTA_UPDATER := false`), `ffs.mtp` FunctionFS MTP + `Xiaomi` / `Redmi Note 6 Pro` descriptors
@@ -552,5 +560,8 @@ jobs:
             ```bash
             fastboot flash recovery recovery.img
             ```
-            *(For `bouquet` ROM ZIPs failing with `Error 1: cust size is too small`, patch the ROM ZIP with [bouquet-dynamic-partitions-fix](https://github.com/Vektor010/bouquet-dynamic-partitions-fix).)*
+
+            ---
+            **Author Links & Community:**
+            [GitHub Repo](https://github.com/Vektor010/OrangeFox-tulip-R12) · [Releases](https://github.com/Vektor010/OrangeFox-tulip-R12/releases) · [GitHub (`Vektor010`)](https://github.com/Vektor010) · [Telegram (`@skylake159`)](https://t.me/skylake159) · [NexCore PC (`@nexcorepc`)](https://t.me/nexcorepc/) · [YouTube (`@Skylake159`)](https://www.youtube.com/@Skylake159/videos) · [`bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix)
           files: ${{ github.workspace }}/artifacts/*

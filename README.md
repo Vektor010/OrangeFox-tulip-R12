@@ -1,13 +1,18 @@
 <div align="center">
 
+<a href="https://github.com/Vektor010">
+  <img src="assets/branding/avatar_skylake159.jpg" width="128" height="128" alt="Skylake159 / Vektor010 Avatar"/>
+</a>
+
 # 🦊 OrangeFox R12.0 · Redmi Note 6 Pro (`tulip`)
 
-**Unofficial OrangeFox `R12.0` (`fox_16.0`) Device Tree & Automated Cloud Builder for Retrofit Dynamic `tulip`**
+**Unofficial OrangeFox `R12.0` (`fox_16.0`) Device Tree, A17 Kernel Integration & Cloud CI Builder for Retrofit Dynamic `tulip`**
 
-[![OrangeFox](https://img.shields.io/badge/OrangeFox-R12.0_%7C_fox__16.0-F59E0B?style=flat-square)](https://gitlab.com/OrangeFox/manifest)
-[![Device](https://img.shields.io/badge/Device-Redmi_Note_6_Pro_(tulip)-00F0FF?style=flat-square)](#overview)
-[![F2FS](https://img.shields.io/badge/Filesystem-F2FS_%2B_EXT4_%2B_Metadata-10B981?style=flat-square)](#fixes)
-[![Partition Limit](https://img.shields.io/badge/Recovery_Max-64_MiB_(67%2C108%2C864_B)-8B5CF6?style=flat-square)](#fixes)
+[![Author](https://img.shields.io/badge/Maintainer-Skylake159_(Vektor010)-F59E0B?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010)
+[![Repo](https://img.shields.io/badge/Repository-Vektor010%2FOrangeFox--tulip--R12-00F0FF?style=flat-square&logo=github&logoColor=00F0FF)](https://github.com/Vektor010/OrangeFox-tulip-R12)
+[![Releases](https://img.shields.io/badge/Releases-Download_IMG_%26_ZIP-10B981?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases)
+[![Actions](https://img.shields.io/badge/CI-GitHub_Actions_%2B_ccache-8B5CF6?style=flat-square&logo=githubactions&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/actions)
+[![Kernel](https://img.shields.io/badge/Kernel-A17_4.19.325_SouthWest--NG-00F0FF?style=flat-square&logo=linux&logoColor=FFFFFF)](#kernel-a17)
 
 [![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](README.ru.md)
@@ -19,48 +24,71 @@
 <a id="toc"></a>
 ## 📋 Table of Contents
 
-- [What This Project Solves](#overview)
-- [Fixes Compared to Legacy R11.1 Trees](#fixes)
+- [Maintainer & Official Links](#author)
+- [A17 Kernel & Hardware Audit](#kernel-a17)
+- [Fixes Included in This Build](#fixes)
+- [Partition Safety & Formatting](#partitions)
 - [Safe Flash & Test Guide](#flash-guide)
-- [Cloud Build (GitHub Actions)](#cloud-build)
-- [About `Error 1` During ROM Flashing](#error1)
+- [Cloud Build & Persistent Cache (GitHub Actions)](#cloud-build)
+- [Related `Vektor010` Projects & `Error 1` Fix](#error1)
 - [GitHub Topics](#topics)
 
 ---
 
-<a id="overview"></a>
-## 🎯 What This Project Solves
+<a id="author"></a>
+## 👤 Maintainer & Official Links
 
-Legacy `OrangeFox R11.1` (`fox_12.1`) builds for `tulip` suffered from broken `F2FS` recovery loops on Android 15/16/17, missing `/metadata` (`logdump`) entries, wrong `whyred` (`832 MiB`) `cust` geometry, oversized kernel DTBs, and decryption stalls on modern ROMs.
+- **Maintainer & Builder (`OF_MAINTAINER`):** **`Skylake159`** ([`Vektor010`](https://github.com/Vektor010))
+- **Source Repository:** [`github.com/Vektor010/OrangeFox-tulip-R12`](https://github.com/Vektor010/OrangeFox-tulip-R12)
+- **Precompiled Releases (`.img` / `.zip` / `SHA256SUMS.txt`):** [`OrangeFox-tulip-R12/releases`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases)
+- **Cloud Build Logs & Artifacts:** [`OrangeFox-tulip-R12/actions`](https://github.com/Vektor010/OrangeFox-tulip-R12/actions)
+- **Creator Channels:** [Telegram (`@skylake159`)](https://t.me/skylake159) · [NexCore PC (`@nexcorepc`)](https://t.me/nexcorepc/) · [YouTube (`@Skylake159`)](https://www.youtube.com/@Skylake159/videos) · [GitHub (`Vektor010`)](https://github.com/Vektor010)
 
-This repository provides a clean **`OrangeFox R12.0` (`fox_16.0`)** device tree and GitHub Actions cloud pipeline — nothing needs to be downloaded to your PC to compile it.
+---
+
+<a id="kernel-a17"></a>
+## ⚙️ A17 Kernel & Hardware Audit
+
+- **Active Kernel:** Android 17 `Linux 4.19.325-cip136-st20-SouthWest-NG-0.23.0` (bundled at [`prebuilt/Image.gz-dtb`](prebuilt/Image.gz-dtb), `19,428,196` bytes, trimmed to the single `tulip` `SDM 636 PM660 + PM660L MTP E7T` DTB via [`ci/trim_dtb.py`](ci/trim_dtb.py)).
+- **CI Integrity Checks:** Both staging and post-build `Validate size` steps verify exact kernel SHA-256, `4.19.325-cip136-st20-SouthWest-NG-0.23.0` version string, single `E7T` DTB inside the final `recovery.img`, command line `< 512` bytes, and compressed ramdisk within `tulip` bootloader limits.
+- **Verified Drivers & Subsystems:** `NVTCapacitiveTouchScreen` (`NVT-ts`, `msmgpio 67`, `1080x2280`), `mdss_dsi_nt36672a_e7t_shenchao_fhdplus_video`, `QPNP SMB2` + `FG Gen3` (`power_supply/battery`, `bms`, `usb`), `qti-haptics`, `dwc3` USB FunctionFS (`ffs.adb`, `ffs.mtp`, `ffs.fastboot`), `F2FS` + `EXT4` + Device Mapper (`dm-0`..`dm-4`).
 
 ---
 
 <a id="fixes"></a>
-## 🛠️ Fixes Included
+## 🛠️ Fixes Included in This Build
 
-| Area | Legacy `tulip` Tree Issue | Fix in This Tree |
+| Component | Previous Issue | Fix Implemented |
 | :--- | :--- | :--- |
-| **`F2FS` & `/metadata`** | `recovery.fstab` & `twrp.flags` forced `ext4` only; `/metadata` missing | Both `f2fs` (primary) and `ext4` for `/data` and `/cache`, `/metadata` on `/dev/block/by-name/logdump`, `check_f2fs`/`checkpoint_gc`/`f2fs_io`, `OF_UNBIND_SDCARD_F2FS=1`, `OF_WIPE_METADATA_AFTER_DATAFORMAT=1` |
-| **Encryption / Password Wall** | Stalls or password loops on A16/A17 FBE | Configurable CI toggle `skip_fbe_decryption` (default `true` via `OF_SKIP_FBE_DECRYPTION=1` for zero password prompts / unencrypted setups, plus `fscrypt v2` ready when set to `false`) |
-| **`tulip` `cust` Geometry** | Used `whyred` `872,415,232` B (`832 MiB`) | Exact `tulip` `mmcblk0p63` size **`871,366,656` B** (`BOARD_SUPER_PARTITION_SIZE=6240075776`) |
-| **Partition Safety (`twrp.flags`)** | Listed physical `system`/`vendor`/`cust` as `wipeingui` | Logical partitions kept in `recovery.fstab` only; removed dangerous `wipeingui` on `cust`, `persist`, and `modem`; SD/USB-OTG set to `auto` |
-| **Device Identity & Notch UI** | Reported `Redmi Note 5 Pro`, height `2160` | Fixed `Redmi Note 6 Pro` identity (`tulip`, `tulip_global`, `twolip`), `1080x2280` notched statusbar (`OF_SCREEN_H=2280`, `OF_STATUS_H=80`) |
-| **64 MiB Recovery Limit** | Unmodified DTBs inflated image size | `ci/trim_dtb.py` keeps only `tulip` `E7T` DTBs (`msm-id 345`) and enforces `<= 67,108,864` bytes |
+| **Author & Black/Orange Theme** | Default `Cream` white theme (`#F9F1E7`), missing maintainer lock | `OF_MAINTAINER := Skylake159`; [`ci/apply_ci_patches.py`](ci/apply_ci_patches.py) sets `styles/Black.xml` (`#000000`) + `#ed6f02` OrangeFox orange accent out of the box |
+| **Touchscreen (`NVT-ts`) & Wake** | Boot blanking conflict (`TW_SCREEN_BLANK_ON_BOOT` + un-paired `TW_NO_SCREEN_BLANK`) | Removed `TW_SCREEN_BLANK_ON_BOOT`, paired `TW_NO_SCREEN_BLANK := true` with `FOX_NO_BLANK_DT2W := 1` (dims backlight without suspending DSI/touch) |
+| **Battery Reading (`0%`)** | Missing `android.hardware.health@2.1` HAL caused `0%` battery and 1s `hwservicemanager` spam | Enabled `TW_USE_LEGACY_BATTERY_SERVICES := true`, `OF_USE_LEGACY_BATTERY_SERVICES := 1`, and `TW_CUSTOM_BATTERY_PATH := "/sys/class/power_supply/battery"` |
+| **MTP & Device Name (`Windows`)** | `mtp.gs0` failed with `EBUSY`; `mtp_MtpServer.cpp` sent `ro.build.product` (`tulip`) + cached `Note 5 Pro` VID/PID (`05C6:9039`) | Added `ffs.mtp` FunctionFS gadget (`18D1:4EE2`) in [`recovery/root/init.recovery.usb.rc`](recovery/root/init.recovery.usb.rc) and patched `mtp_MtpServer.cpp` to report `Xiaomi` / `Redmi Note 6 Pro` |
+| **Dynamic Partitions (`super`)** | AOSP 16 defaulted `AB_OTA_UPDATER := true`, breaking `/system_root`, `/vendor`, `/product`, `/system_ext`, `/odm` | Forced `AB_OTA_UPDATER := false` in [`device.mk`](device.mk), removing `update_engine_sideload` / `boot@1.x` bloat and mapping all 5 logical partitions cleanly |
+| **Crash Loops & Size Budget** | Incompatible `vendor.qti.hardware.vibrator.service` exited every 5s; ramdisk exceeded bootloader limit | Stripped incompatible vibrator service + unused fonts/tools (`TW_EXTRA_LANGUAGES := false` keeps `en`/`ru` while dropping `4.94 MB` `wqy-microhei.ttf`, `FOX_ENABLE_APP_MANAGER := 0`) |
+
+---
+
+<a id="partitions"></a>
+## 🔒 Partition Safety & Formatting
+
+- **`/cust` (`mmcblk0p63`):** Visible and selectable in the standard Wipe checkbox list (`twrp.flags`). Because Android 17 dynamic partitions (`system_ext` `dm-4`) map extents inside `cust`, [`ci/apply_ci_patches.py`](ci/apply_ci_patches.py) patches `TWPartition::Wipe` to safely call `PartitionManager.Unmap_Super_Devices()` before formatting `/cust`.
+- **Critical Protection (`modem`, `persist`, `efs`):** `persist`, `persist_image`, `firmware`, `modem`, `bluetooth`, `dsp`, `efs1`, `efs2`, `efsc`, `efsg`, and bootloader partitions (`aboot`, `cmnlib`, `tz`, `rpm`, `keymaster`, `devcfg`) are excluded from Wipe/Format/Flash UI (`canbewiped=0`) **and** hard-locked in `partition.cpp` (`Process_Fstab_Line`, `Wipe`, `Repair`, `Resize`) while keeping **Backup & Restore** active (`backup=1`).
 
 ---
 
 <a id="flash-guide"></a>
 ## ⚡ Safe Flash & Test Guide
 
-> **Always test via `fastboot boot` first** so your existing working recovery is not overwritten until verified.
+> **Always test via `fastboot boot` first** so your existing recovery is untouched until verified.
 
 ```bash
 fastboot boot recovery.img
 ```
 
-Once verified on-device, flash permanently:
+*(Note on `tulip` bootloader: if running `fastboot boot` twice in a row, reboot bootloader once via `fastboot reboot bootloader` before the second boot.)*
+
+Permanent flash once verified:
 
 ```bash
 fastboot flash recovery recovery.img
@@ -70,32 +98,30 @@ fastboot reboot recovery
 ---
 
 <a id="cloud-build"></a>
-## ☁️ Cloud Build (GitHub Actions)
+## ☁️ Cloud Build & Persistent Cache (GitHub Actions)
 
-1. Open **Actions → Build OrangeFox R12.0 (tulip) → Run workflow**.
-2. Choose:
-   - **`manifest_branch`**: `fox_16.0` (latest Android 16 OrangeFox R12.0 base; fallback `14.1` or `12.1`)
-   - **`skip_fbe_decryption`**: `true` (boot cleanly without encryption prompts / for unencrypted `/data`) or `false` (test experimental `FBE v2` decrypt)
-3. Download the compiled `.img` and `.zip` directly from **Releases** (or job Artifacts).
-
-*(Must run in a **public** repository on free GitHub accounts to get `16 GB` RAM and unlimited minutes.)*
+1. Open **[Actions → Build OrangeFox R12.0 (tulip) → Run workflow](https://github.com/Vektor010/OrangeFox-tulip-R12/actions/workflows/build_ofox.yml)**.
+2. Choose `manifest_branch` (`fox_16.0`), `build_type` (`Unofficial`/`Beta`), and `skip_fbe_decryption` (`true` by default for A17 compatibility).
+3. Workflow uses **persistent `ccache` (`-M 6G`, `compression=true`, `CCACHE_COMPILERCHECK=content`)** and **`GOCACHE`** with unique rolling `github.run_id` primary keys + `restore-keys` prefixes and post-save pruning within GitHub's `10 GiB` limit.
+4. Outputs (`.img`, `.zip`, `SHA256SUMS.txt`, `MD5SUMS.txt`, `build.log`, `ccache_stats.txt`) are published to **[GitHub Actions Artifacts](https://github.com/Vektor010/OrangeFox-tulip-R12/actions)** and **[GitHub Releases](https://github.com/Vektor010/OrangeFox-tulip-R12/releases)**.
 
 ---
 
 <a id="error1"></a>
-## 📦 About `Error 1` (`Block device cust size is too small`)
+## 📦 Related `Vektor010` Projects & `Error 1` Fix
 
-`Error 1` happens because `unsparse_super_empty` / `super_dummy.img` inside **`bouquet` ROM ZIPs** requests `whyred`'s `832 MiB` `cust` instead of `tulip`'s `871,366,656` bytes. That metadata lives inside the ROM ZIP, not inside recovery.
+`Error 1: Block device cust size is too small` during `bouquet` ROM ZIP installs is caused by `whyred`'s `832 MiB` `cust` header inside the ROM ZIP metadata instead of `tulip`'s `871,366,656` bytes.
 
-Patch any `bouquet` Android 15/16/17 ROM ZIP cleanly in seconds using:
-👉 **[Vektor010/bouquet-dynamic-partitions-fix](https://github.com/Vektor010/bouquet-dynamic-partitions-fix)**
+- 👉 **[Vektor010/OrangeFox-tulip-R12](https://github.com/Vektor010/OrangeFox-tulip-R12)** — Main repository (`Skylake159` / `Vektor010`)
+- 👉 **[Vektor010/bouquet-dynamic-partitions-fix](https://github.com/Vektor010/bouquet-dynamic-partitions-fix)** — Fix `Error 1` in Android 15/16/17 `bouquet` ROM ZIPs
+- 👉 **[Vektor010 Profile](https://github.com/Vektor010)** — All optimization tools, kernel projects & utilities by `Vektor010` / `Skylake159`
 
 ---
 
 <a id="topics"></a>
 ## 🏷️ GitHub Topics
 
-`orangefox` · `orangefox-r12` · `fox-16` · `tulip` · `redmi-note-6-pro` · `sdm636` · `dynamic-partitions` · `f2fs` · `android-recovery` · `github-actions`
+`orangefox` · `orangefox-r12` · `fox-16` · `tulip` · `redmi-note-6-pro` · `sdm636` · `dynamic-partitions` · `f2fs` · `android-17` · `skylake159` · `android-recovery` · `github-actions`
 
 ---
 
@@ -103,17 +129,18 @@ Patch any `bouquet` Android 15/16/17 ROM ZIP cleanly in seconds using:
 
 ![Divider](assets/branding/cyber_60fps_divider.svg)
 
-### 🌐 NexCore PC Ecosystem & Socials · Vektor010
+### 🌐 NexCore PC Ecosystem & Socials · Skylake159 (`Vektor010`)
 
 > Follow new releases, optimization tools, configs, and updates:
 
-[![Telegram](https://img.shields.io/badge/Telegram-NexCore_PC_%7C_%40nexcorepc-050814?style=for-the-badge&logo=telegram&logoColor=00F5FF)](https://t.me/nexcorepc/)
+[![GitHub Repo](https://img.shields.io/badge/Repo-OrangeFox--tulip--R12-050814?style=for-the-badge&logo=github&logoColor=00F0FF)](https://github.com/Vektor010/OrangeFox-tulip-R12)
+[![GitHub Profile](https://img.shields.io/badge/GitHub-Vektor010-050814?style=for-the-badge&logo=github&logoColor=8B5CF6)](https://github.com/Vektor010)
+[![Telegram Personal](https://img.shields.io/badge/Telegram-%40skylake159-050814?style=for-the-badge&logo=telegram&logoColor=00F5FF)](https://t.me/skylake159)
+[![Telegram Channel](https://img.shields.io/badge/Telegram-NexCore_PC_%7C_%40nexcorepc-050814?style=for-the-badge&logo=telegram&logoColor=00F5FF)](https://t.me/nexcorepc/)
 [![YouTube](https://img.shields.io/badge/YouTube-%40Skylake159-050814?style=for-the-badge&logo=youtube&logoColor=FF00E5)](https://www.youtube.com/@Skylake159/videos)
-[![Steam](https://img.shields.io/badge/Steam-159rus-050814?style=for-the-badge&logo=steam&logoColor=BD00FF)](https://steamcommunity.com/id/159rus/)
-[![GitHub](https://img.shields.io/badge/GitHub-Vektor010-050814?style=for-the-badge&logo=github&logoColor=00F0FF)](https://github.com/Vektor010)
 
 <br>
 
-<sub>If this project helped you — drop a ⭐ Star on the repo and join our Telegram community!</sub>
+<sub>If this project helped you — drop a ⭐ Star on <a href="https://github.com/Vektor010/OrangeFox-tulip-R12">Vektor010/OrangeFox-tulip-R12</a> and follow <a href="https://github.com/Vektor010">Skylake159 (`Vektor010`)</a>!</sub>
 
 </div>
