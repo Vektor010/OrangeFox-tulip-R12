@@ -33,7 +33,7 @@ on:
 
 permissions:
   contents: write
-  actions: read
+  actions: write
 
 concurrency:
   group: orangefox-tulip-${{ github.ref }}
@@ -127,7 +127,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}/ccache
-          key: ofox-${{ inputs.manifest_branch }}-tulip-ccache-v1
+          key: ofox-${{ inputs.manifest_branch }}-tulip-ccache-${{ github.run_id }}
           restore-keys: |
             ofox-${{ inputs.manifest_branch }}-tulip-ccache-
 
@@ -136,9 +136,18 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ github.workspace }}/gocache
-          key: ofox-${{ inputs.manifest_branch }}-tulip-gocache-v1
+          key: ofox-${{ inputs.manifest_branch }}-tulip-gocache-${{ github.run_id }}
           restore-keys: |
             ofox-${{ inputs.manifest_branch }}-tulip-gocache-
+
+      - name: Log restored cache state
+        shell: bash
+        run: |
+          echo "ccache matched-key: ${{ steps.ccache_restore.outputs.cache-matched-key || 'none' }}"
+          echo "gocache matched-key: ${{ steps.gocache_restore.outputs.cache-matched-key || 'none' }}"
+          echo "ccache files: $(find "${GITHUB_WORKSPACE}/ccache" -type f 2>/dev/null | wc -l)"
+          echo "gocache files (pre-build): $(find "${GITHUB_WORKSPACE}/gocache" -type f 2>/dev/null | wc -l)"
+          du -sh "${GITHUB_WORKSPACE}/ccache" "${GITHUB_WORKSPACE}/gocache" 2>/dev/null || true
 
       - name: Sync OrangeFox sources
         env:
@@ -201,16 +210,28 @@ jobs:
 
           test -s "${T}/prebuilt/Image.gz-dtb"
           python3 "${GITHUB_WORKSPACE}/device_tree/ci/trim_dtb.py" "${T}/prebuilt/Image.gz-dtb" 345
+          sha256sum "${GITHUB_WORKSPACE}/device_tree/prebuilt/Image.gz-dtb" "${T}/prebuilt/Image.gz-dtb"
+          SRC_K_SHA=$(sha256sum "${GITHUB_WORKSPACE}/device_tree/prebuilt/Image.gz-dtb" | awk '{print $1}')
+          STG_K_SHA=$(sha256sum "${T}/prebuilt/Image.gz-dtb" | awk '{print $1}')
+          if [ "${SRC_K_SHA}" != "${STG_K_SHA}" ]; then
+            echo "::error::Staged kernel SHA-256 mismatch against repo A17 kernel!"
+            exit 1
+          fi
           python3 -c '
           import re, sys, zlib
           data = open(sys.argv[1], "rb").read()
           idx = data.find(b"\x1f\x8b\x08")
-          dec = zlib.decompressobj(31).decompress(data[idx:])
+          dec_obj = zlib.decompressobj(31)
+          dec = dec_obj.decompress(data[idx:])
+          tail = dec_obj.unused_data
           m = re.search(rb"Linux version [0-9]+\.[0-9]+[^\x00\n]+", dec)
           ver = m.group(0).decode("ascii", "replace") if m else "unknown"
-          print(f"Staged A17 Kernel ({len(data)} bytes): {ver}")
-          if b"SouthWest-NG" not in dec and b"4.19.325" not in dec:
-              raise SystemExit("ERROR: Expected A17 4.19.325 kernel missing!")
+          dtb_count = tail.count(b"\xd0\x0d\xfe\xed")
+          print(f"Staged A17 Kernel ({len(data)} bytes, {dtb_count} DTB): {ver}")
+          if b"4.19.325-cip136-st20-SouthWest-NG-0.23.0" not in dec:
+              raise SystemExit("ERROR: Expected exact A17 kernel version string missing!")
+          if dtb_count != 1 or b"E7T" not in tail:
+              raise SystemExit(f"ERROR: Expected single tulip E7T DTB in staged kernel (got count={dtb_count})!")
           ' "${T}/prebuilt/Image.gz-dtb"
           python3 "${GITHUB_WORKSPACE}/device_tree/ci/apply_ci_patches.py" "${BUILD_DIR}"
 
@@ -300,15 +321,20 @@ jobs:
           END_TS=$(date +%s)
           BUILD_SECS=$((END_TS - START_TS))
 
-          echo "=== ccache post-build statistics ==="
+          echo "=== ccache & GOCACHE post-build statistics ==="
           ccache -s | tee "${GITHUB_WORKSPACE}/ccache_stats.txt"
-          du -sh "${CCACHE_DIR}" "${GOCACHE}" 2>/dev/null || true
-          echo "Compile duration: ${BUILD_SECS}s"
+          GO_FILES=$(find "${GOCACHE}" -type f 2>/dev/null | wc -l)
+          echo "GOCACHE files (post-build): ${GO_FILES}" | tee -a "${GITHUB_WORKSPACE}/ccache_stats.txt"
+          du -sh "${CCACHE_DIR}" "${GOCACHE}" 2>/dev/null | tee -a "${GITHUB_WORKSPACE}/ccache_stats.txt" || true
+          echo "Compile duration: ${BUILD_SECS}s" | tee -a "${GITHUB_WORKSPACE}/ccache_stats.txt"
           {
             echo "### Build & Cache Metrics"
             echo "- Compile duration: \`${BUILD_SECS}s\`"
-            echo "- ccache size: \`$(du -sh "${CCACHE_DIR}" | awk '{print $1}')\`"
-            echo "- GOCACHE size: \`$(du -sh "${GOCACHE}" | awk '{print $1}')\`"
+            echo "- Restored ccache key: \`${{ steps.ccache_restore.outputs.cache-matched-key || 'none' }}\`"
+            echo "- Restored GOCACHE key: \`${{ steps.gocache_restore.outputs.cache-matched-key || 'none' }}\`"
+            echo "- New ccache key: \`ofox-${{ inputs.manifest_branch }}-tulip-ccache-${{ github.run_id }}\`"
+            echo "- ccache size on disk: \`$(du -sh "${CCACHE_DIR}" | awk '{print $1}')\`"
+            echo "- GOCACHE size on disk: \`$(du -sh "${GOCACHE}" | awk '{print $1}')\` (${GO_FILES} files)"
             echo '```text'
             cat "${GITHUB_WORKSPACE}/ccache_stats.txt"
             echo '```'
@@ -357,17 +383,32 @@ jobs:
           fi
 
           python3 -c '
-          import struct, sys
-          data = open(sys.argv[1], "rb").read(2048)
-          magic, ksize, kaddr, rsize, raddr, ssize, saddr, tags, pagesize, hdr_ver, os_ver = struct.unpack("<8s10I", data[:48])
-          cmdline = data[64:576].split(b"\x00", 1)[0].decode("ascii", "replace")
+          import hashlib, re, struct, sys, zlib
+          img = open(sys.argv[1], "rb").read()
+          staged_k = open(sys.argv[2], "rb").read()
+          magic, ksize, kaddr, rsize, raddr, ssize, saddr, tags, pagesize, hdr_ver, os_ver = struct.unpack("<8s10I", img[:48])
+          cmdline = img[64:576].split(b"\x00", 1)[0].decode("ascii", "replace")
           print(f"Boot header: magic={magic!r} kernel={ksize} ramdisk_gz={rsize} pagesize={pagesize} hdr_ver={hdr_ver}")
           print(f"Cmdline ({len(cmdline)} chars): {cmdline}")
           if rsize > 34603008:
               raise SystemExit(f"ERROR: compressed ramdisk {rsize} exceeds tulip safe 33 MiB boot limit (34603008)")
           if len(cmdline) >= 512:
               raise SystemExit(f"ERROR: cmdline length {len(cmdline)} reaches 512 byte header limit")
-          ' "${MAIN_IMG}"
+          packed_k = img[pagesize : pagesize + ksize]
+          if hashlib.sha256(packed_k).hexdigest() != hashlib.sha256(staged_k).hexdigest():
+              raise SystemExit("ERROR: Final recovery.img kernel SHA-256 does NOT match staged A17 kernel!")
+          idx = packed_k.find(b"\x1f\x8b\x08")
+          dec_obj = zlib.decompressobj(31)
+          dec = dec_obj.decompress(packed_k[idx:])
+          tail = dec_obj.unused_data
+          m = re.search(rb"Linux version [0-9]+\.[0-9]+[^\x00\n]+", dec)
+          ver = m.group(0).decode("ascii", "replace") if m else "unknown"
+          print(f"Verified packed A17 kernel in recovery.img: {ver}")
+          if b"4.19.325-cip136-st20-SouthWest-NG-0.23.0" not in dec:
+              raise SystemExit("ERROR: Expected A17 kernel version 4.19.325-cip136-st20-SouthWest-NG-0.23.0 missing in final image!")
+          if tail.count(b"\xd0\x0d\xfe\xed") != 1 or b"E7T" not in tail:
+              raise SystemExit("ERROR: Expected single tulip E7T DTB missing in final image!")
+          ' "${MAIN_IMG}" "${GITHUB_WORKSPACE}/ofox/device/xiaomi/tulip/prebuilt/Image.gz-dtb"
 
           for f in "${IMGS[@]}" "${ZIPS[@]}" "${OUT}"/OrangeFox-*.md5; do
             [ -f "$f" ] && cp -p "$f" "${ART}/"
@@ -387,19 +428,72 @@ jobs:
           cat MD5SUMS.txt
           cat SHA256SUMS.txt
 
-      - name: Save persistent ccache
-        if: success() && steps.ccache_restore.outputs.cache-hit != 'true'
+      - name: Save updated persistent ccache
+        id: ccache_save
+        if: success()
         uses: actions/cache/save@v4
         with:
           path: ${{ github.workspace }}/ccache
-          key: ${{ steps.ccache_restore.outputs.cache-primary-key || format('ofox-{0}-tulip-ccache-v1', inputs.manifest_branch) }}
+          key: ofox-${{ inputs.manifest_branch }}-tulip-ccache-${{ github.run_id }}
 
-      - name: Save Go build cache (GOCACHE)
-        if: success() && steps.gocache_restore.outputs.cache-hit != 'true'
+      - name: Save updated Go build cache (GOCACHE)
+        id: gocache_save
+        if: success()
         uses: actions/cache/save@v4
         with:
           path: ${{ github.workspace }}/gocache
-          key: ${{ steps.gocache_restore.outputs.cache-primary-key || format('ofox-{0}-tulip-gocache-v1', inputs.manifest_branch) }}
+          key: ofox-${{ inputs.manifest_branch }}-tulip-gocache-${{ github.run_id }}
+
+      - name: Prune superseded caches safely (keep within 10 GiB limit)
+        if: success() && steps.ccache_save.outcome == 'success' && steps.gocache_save.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NEW_CCACHE_KEY: ofox-${{ inputs.manifest_branch }}-tulip-ccache-${{ github.run_id }}
+          NEW_GOCACHE_KEY: ofox-${{ inputs.manifest_branch }}-tulip-gocache-${{ github.run_id }}
+          CCACHE_PREFIX: ofox-${{ inputs.manifest_branch }}-tulip-ccache-
+          GOCACHE_PREFIX: ofox-${{ inputs.manifest_branch }}-tulip-gocache-
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -c '
+          import json, os, urllib.request
+
+          repo = os.environ["REPO"]
+          tok = os.environ["GH_TOKEN"]
+          headers = {
+              "Authorization": f"Bearer {tok}",
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+
+          def api(method, path):
+              req = urllib.request.Request(f"https://api.github.com{path}", headers=headers, method=method)
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  body = resp.read()
+                  return json.loads(body) if body else {}
+
+          caches = api("GET", f"/repos/{repo}/actions/caches?per_page=100").get("actions_caches", [])
+          total_gib = sum(c["size_in_bytes"] for c in caches) / (1024 ** 3)
+          print(f"Found {len(caches)} total repo caches, total size={total_gib:.2f} GiB")
+
+          new_keys = {os.environ["NEW_CCACHE_KEY"], os.environ["NEW_GOCACHE_KEY"]}
+          present_keys = {c["key"] for c in caches}
+          if not new_keys.issubset(present_keys):
+              print(f"New cache keys not yet visible in API ({new_keys - present_keys}); skipping prune for safety.")
+              raise SystemExit(0)
+
+          for prefix in (os.environ["CCACHE_PREFIX"], os.environ["GOCACHE_PREFIX"]):
+              group = sorted([c for c in caches if c["key"].startswith(prefix)], key=lambda c: c["created_at"], reverse=True)
+              for old in group[1:]:
+                  okey = old["key"]
+                  oid = old["id"]
+                  omib = old["size_in_bytes"] / (1024 ** 2)
+                  if okey in new_keys:
+                      continue
+                  print(f"Deleting superseded cache {okey} ({omib:.1f} MiB)")
+                  api("DELETE", f"/repos/{repo}/actions/caches/{oid}")
+          '
 
       - name: Upload build diagnostics on failure
         if: failure() || cancelled()
