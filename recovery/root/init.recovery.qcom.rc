@@ -28,9 +28,5 @@ on fs
     write /sys/touchpanel/double_tap 1
 
 on boot
-    start qseecomd
-    exec u:r:recovery:s0 -- /system/bin/sleep 1s
-    start keymaster-3-0
-    start keymaster-3-0-qti
-    start gatekeeper-1-0
-    start gatekeeper-1-0-qti
+    start health-hal-2-1
+    setprop sys.usb.config adb

@@ -3,8 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Xiaomi Redmi Note 6 Pro (tulip) - OrangeFox R12.0 (fox_16.0)
-# Kernel prebuilt + QSEECom/keymaster blobs sourced at build time from
-# https://github.com/tedomi2705/fox_device_xiaomi_tulip (fox_12.1-4.19).
+# Self-contained device tree with A17 4.19.325 kernel and clean QTI keymaster@3.0/gatekeeper@1.0 crypto blobs.
 #
 
 DEVICE_PATH := device/xiaomi/tulip

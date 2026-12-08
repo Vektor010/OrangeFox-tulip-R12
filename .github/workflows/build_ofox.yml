@@ -177,36 +177,20 @@ jobs:
           rm -rf "${BUILD_DIR}/.repo"
           df -h "${BUILD_DIR}"
 
-      - name: Stage tulip device tree, A17 kernel & QSEECom blobs
+      - name: Stage tulip device tree, A17 kernel & QTI crypto blobs
         shell: bash
         run: |
           set -euo pipefail
           BUILD_DIR="${GITHUB_WORKSPACE}/ofox"
           T="${BUILD_DIR}/device/xiaomi/tulip"
-          DEVSRC="${GITHUB_WORKSPACE}/devsrc"
-          DEV_SHA="d54196941157e56675cbc3f13df6e82f04c067ed"
 
-          rm -rf "${DEVSRC}" "${T}"
-          mkdir -p "${DEVSRC}" "${T}/prebuilt" "${T}/recovery"
-          git -C "${DEVSRC}" init -q
-          git -C "${DEVSRC}" fetch -q --depth 1 https://github.com/tedomi2705/fox_device_xiaomi_tulip.git "${DEV_SHA}"
-          git -C "${DEVSRC}" checkout -q FETCH_HEAD
+          rm -rf "${T}"
+          mkdir -p "${T}/prebuilt" "${T}/recovery"
 
-          # Copy QSEECom / keymaster / vendor blobs ONLY (NEVER overwrite our A17 kernel)
-          cp -a "${DEVSRC}/recovery/root" "${T}/recovery/root"
-
-          # Remove broken/incompatible upstream vibrator blobs & legacy USB rc before overlay
-          rm -f "${T}/recovery/root/init.recovery.usb.rc" \
-                "${T}/recovery/root/system/bin/vendor.qti.hardware.vibrator.service" \
-                "${T}/recovery/root/vendor/etc/init/vendor.qti.hardware.vibrator.service.rc" \
-                "${T}/recovery/root/vendor/etc/vintf/manifest/vendor.qti.hardware.vibrator.service.xml" \
-                "${T}/recovery/root/vendor/lib64/libqtivibratoreffect.so" \
-                "${T}/recovery/root/vendor/lib64/vendor.qti.hardware.vibrator.impl.so" \
-                "${T}/recovery/root/vendor/firmware/tas2557_uCDSP.bin"
-
-          # Overlay our clean fixed tulip configs, A17 Image.gz-dtb, USB FunctionFS init, fstab & twrp.flags
+          # Copy self-contained tulip tree (A17 kernel, QTI keymaster/gatekeeper/qseecomd, USB FunctionFS, fstab, twrp.flags)
           rsync -a --exclude='.git' --exclude='.github' --exclude='ci' --exclude='assets' --exclude='README*' \
             "${GITHUB_WORKSPACE}/device_tree/" "${T}/"
+          chmod 0755 "${T}/recovery/root/system/bin/"* || true
 
           test -s "${T}/prebuilt/Image.gz-dtb"
           python3 "${GITHUB_WORKSPACE}/device_tree/ci/trim_dtb.py" "${T}/prebuilt/Image.gz-dtb" 345

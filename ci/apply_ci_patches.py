@@ -295,12 +295,48 @@ def patch_fbe_decryption_tulip(build_dir: pathlib.Path) -> None:
         new_ven = '\t\t\tTEMPVEN=/v\n\t\t\tvenpath="$partition_dir/vendor$suffix"'
         old_bug = 'if ! [ "$venpatchlevel" = "venpatchlevel_device" ]; then'
         new_bug = 'if ! [ "$venpatchlevel" = "$venpatchlevel_device" ]; then'
-        for a in (old_sys, old_ven, old_bug):
+        old_osv = (
+            '\t\t\t\tlog_print 2 "Current OS Version: $osver"\n'
+            '\t\t\t\tosver=$(grep -i -m 1 \'ro.build.version.release=\' "$TEMPSYS/$BUILDPROP"  | cut -f2 -d\'=\' -s)'
+        )
+        new_osv = (
+            '\t\t\t\tlog_print 2 "Current OS Version: $osver"\n'
+            '\t\t\t\tosver_cur="$osver"\n'
+            '\t\t\t\tosver=$(grep -i -m 1 \'ro.build.version.release=\' "$TEMPSYS/$BUILDPROP"  | cut -f2 -d\'=\' -s)\n'
+            '\t\t\t\tif [ -n "$osver" ] && [ -n "$osver_cur" ] && [ "${osver%%.*}" -lt "${osver_cur%%.*}" ] 2>/dev/null; then\n'
+            '\t\t\t\t\tlog_print 2 "Keeping higher recovery OS Version ($osver_cur > $osver) for Keymaster compatibility."\n'
+            '\t\t\t\t\tosver="$osver_cur"\n'
+            '\t\t\t\tfi'
+        )
+        old_pl = (
+            '\t\t\t\tlog_print 2 "Current Security Patch Level: $patchlevel"\n'
+            '\t\t\t\tpatchlevel=$(grep -i -m 1 \'ro.build.version.security_patch=\' "$TEMPSYS/$BUILDPROP"  | cut -f2 -d\'=\' -s)'
+        )
+        new_pl = (
+            '\t\t\t\tlog_print 2 "Current Security Patch Level: $patchlevel"\n'
+            '\t\t\t\tpatchlevel_cur="$patchlevel"\n'
+            '\t\t\t\tpatchlevel=$(grep -i -m 1 \'ro.build.version.security_patch=\' "$TEMPSYS/$BUILDPROP"  | cut -f2 -d\'=\' -s)\n'
+            '\t\t\t\tif [ -n "$patchlevel" ] && [ -n "$patchlevel_cur" ]; then\n'
+            '\t\t\t\t\tpl_rom_num=$(echo "$patchlevel" | sed \'s/-//g\')\n'
+            '\t\t\t\t\tpl_cur_num=$(echo "$patchlevel_cur" | sed \'s/-//g\')\n'
+            '\t\t\t\t\tif [ "$pl_rom_num" -lt "$pl_cur_num" ] 2>/dev/null; then\n'
+            '\t\t\t\t\t\tlog_print 2 "Keeping higher recovery Security Patch Level ($patchlevel_cur > $patchlevel) for Keymaster compatibility."\n'
+            '\t\t\t\t\t\tpatchlevel="$patchlevel_cur"\n'
+            '\t\t\t\t\tfi\n'
+            '\t\t\t\tfi'
+        )
+        for a in (old_sys, old_ven, old_bug, old_osv, old_pl):
             if a not in psrc:
                 raise RuntimeError(f"Anchor not found in prepdecrypt.sh: {a!r}")
-        psrc = psrc.replace(old_sys, new_sys, 1).replace(old_ven, new_ven, 1).replace(old_bug, new_bug, 1)
+        psrc = (
+            psrc.replace(old_sys, new_sys, 1)
+            .replace(old_ven, new_ven, 1)
+            .replace(old_bug, new_bug, 1)
+            .replace(old_osv, new_osv, 1)
+            .replace(old_pl, new_pl, 1)
+        )
         prep.write_text(psrc, encoding="utf-8")
-        print("Patched device/qcom/twrp-common/.../prepdecrypt.sh (use_mapper + venpatchlevel_device fix)")
+        print("Patched device/qcom/twrp-common/.../prepdecrypt.sh (use_mapper + patchlevel guard)")
 
     # 2. bootable/recovery/twrp.cpp (skip premature copySqliteDb before DE keys are reloaded)
     twrp_cpp = build_dir / "bootable/recovery/twrp.cpp"
