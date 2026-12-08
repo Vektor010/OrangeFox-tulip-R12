@@ -1,7 +1,7 @@
 <div align="center">
 
-<a href="https://github.com/Vektor010">
-  <img src="assets/branding/avatar_skylake159.jpg" width="128" height="128" alt="Аватар Skylake159 / Vektor010"/>
+<a href="https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17">
+  <img src="assets/branding/hero_orangefox_r12.jpg" width="820" alt="OrangeFox R12 · Redmi Note 6 Pro (tulip) · Android 17"/>
 </a>
 
 # 🦊 OrangeFox R12.0 · Redmi Note 6 Pro (`tulip`)
