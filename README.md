@@ -42,7 +42,7 @@
 - **Source Repository:** [`github.com/Vektor010/OrangeFox-tulip-R12`](https://github.com/Vektor010/OrangeFox-tulip-R12)
 - **Precompiled Releases (`.img` / `.zip` / `SHA256SUMS.txt`):** [`OrangeFox-tulip-R12/releases`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases)
 - **Cloud Build Logs & Artifacts:** [`OrangeFox-tulip-R12/actions`](https://github.com/Vektor010/OrangeFox-tulip-R12/actions)
-- **Creator Channels:** [Telegram (`@skylake159`)](https://t.me/skylake159) · [NexCore PC (`@nexcorepc`)](https://t.me/nexcorepc/) · [YouTube (`@Skylake159`)](https://www.youtube.com/@Skylake159/videos) · [GitHub (`Vektor010`)](https://github.com/Vektor010)
+- **Creator Links:** [Telegram (`@skylake159`)](https://t.me/skylake159) · [Telegram Channel (`@nexcorepc`)](https://t.me/nexcorepc) · [GitHub (`Vektor010`)](https://github.com/Vektor010)
 
 ---
 
@@ -60,7 +60,8 @@
 
 | Component | Previous Issue | Fix Implemented |
 | :--- | :--- | :--- |
-| **Author & Black/Orange Theme** | Default `Cream` white theme (`#F9F1E7`), missing maintainer lock | `OF_MAINTAINER := Skylake159`; [`ci/apply_ci_patches.py`](ci/apply_ci_patches.py) sets `styles/Black.xml` (`#000000`) + `#ed6f02` OrangeFox orange accent out of the box |
+| **Author, Avatar & Theme** | Default `Cream` white theme (`#F9F1E7`), placeholder About circle | `OF_MAINTAINER := Skylake159`; [`ci/apply_ci_patches.py`](ci/apply_ci_patches.py) sets `styles/Black.xml` (`#000000` + `#ed6f02`), circular `Skylake159` avatar (`About/maintainer.png`), and updated `/twres/credits.txt` |
+| **Lockscreen Unlock** | `real_gestures_enable=1` hid slider with tiny 48px gesture zone | Defaulted `real_gestures_enable=0` & `navbar_disable=0` for classic visible Swipe-to-Unlock, plus enlarged fallback gesture hitbox (`240px`, `sense=160`) |
 | **Touchscreen (`NVT-ts`) & Wake** | Boot blanking conflict (`TW_SCREEN_BLANK_ON_BOOT` + un-paired `TW_NO_SCREEN_BLANK`) | Removed `TW_SCREEN_BLANK_ON_BOOT`, paired `TW_NO_SCREEN_BLANK := true` with `FOX_NO_BLANK_DT2W := 1` (dims backlight without suspending DSI/touch) |
 | **Battery Reading (`0%`)** | Missing `android.hardware.health@2.1` HAL caused `0%` battery and 1s `hwservicemanager` spam | Enabled `TW_USE_LEGACY_BATTERY_SERVICES := true`, `OF_USE_LEGACY_BATTERY_SERVICES := 1`, and `TW_CUSTOM_BATTERY_PATH := "/sys/class/power_supply/battery"` |
 | **MTP & Device Name (`Windows`)** | `mtp.gs0` failed with `EBUSY`; `mtp_MtpServer.cpp` sent `ro.build.product` (`tulip`) + cached `Note 5 Pro` VID/PID (`05C6:9039`) | Added `ffs.mtp` FunctionFS gadget (`18D1:4EE2`) in [`recovery/root/init.recovery.usb.rc`](recovery/root/init.recovery.usb.rc) and patched `mtp_MtpServer.cpp` to report `Xiaomi` / `Redmi Note 6 Pro` |
@@ -136,8 +137,7 @@ fastboot reboot recovery
 [![GitHub Repo](https://img.shields.io/badge/Repo-OrangeFox--tulip--R12-050814?style=for-the-badge&logo=github&logoColor=00F0FF)](https://github.com/Vektor010/OrangeFox-tulip-R12)
 [![GitHub Profile](https://img.shields.io/badge/GitHub-Vektor010-050814?style=for-the-badge&logo=github&logoColor=8B5CF6)](https://github.com/Vektor010)
 [![Telegram Personal](https://img.shields.io/badge/Telegram-%40skylake159-050814?style=for-the-badge&logo=telegram&logoColor=00F5FF)](https://t.me/skylake159)
-[![Telegram Channel](https://img.shields.io/badge/Telegram-NexCore_PC_%7C_%40nexcorepc-050814?style=for-the-badge&logo=telegram&logoColor=00F5FF)](https://t.me/nexcorepc/)
-[![YouTube](https://img.shields.io/badge/YouTube-%40Skylake159-050814?style=for-the-badge&logo=youtube&logoColor=FF00E5)](https://www.youtube.com/@Skylake159/videos)
+[![Telegram Channel](https://img.shields.io/badge/Telegram-%40nexcorepc-050814?style=for-the-badge&logo=telegram&logoColor=10B981)](https://t.me/nexcorepc)
 
 <br>
 

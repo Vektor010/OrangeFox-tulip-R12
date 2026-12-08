@@ -219,7 +219,6 @@ def patch_maintainer_avatar_and_credits(build_dir: pathlib.Path) -> None:
                 "GitHub: https://github.com/Vektor010\n"
                 "Telegram: https://t.me/skylake159\n"
                 "Channel: https://t.me/nexcorepc\n"
-                "YouTube: https://www.youtube.com/@Skylake159\n"
                 "\n----------------------------------------\n\n"
             )
             credits_txt.write_text(header + orig, encoding="utf-8")

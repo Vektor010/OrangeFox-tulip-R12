@@ -563,5 +563,5 @@ jobs:
 
             ---
             **Author Links & Community:**
-            [GitHub Repo](https://github.com/Vektor010/OrangeFox-tulip-R12) · [Releases](https://github.com/Vektor010/OrangeFox-tulip-R12/releases) · [GitHub (`Vektor010`)](https://github.com/Vektor010) · [Telegram (`@skylake159`)](https://t.me/skylake159) · [NexCore PC (`@nexcorepc`)](https://t.me/nexcorepc/) · [YouTube (`@Skylake159`)](https://www.youtube.com/@Skylake159/videos) · [`bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix)
+            [GitHub Repo](https://github.com/Vektor010/OrangeFox-tulip-R12) · [Releases](https://github.com/Vektor010/OrangeFox-tulip-R12/releases) · [GitHub (`Vektor010`)](https://github.com/Vektor010) · [Telegram (`@skylake159`)](https://t.me/skylake159) · [Channel (`@nexcorepc`)](https://t.me/nexcorepc) · [`bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix)
           files: ${{ github.workspace }}/artifacts/*

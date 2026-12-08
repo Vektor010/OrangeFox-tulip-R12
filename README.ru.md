@@ -42,7 +42,7 @@
 - **Репозиторий проекта:** [`github.com/Vektor010/OrangeFox-tulip-R12`](https://github.com/Vektor010/OrangeFox-tulip-R12)
 - **Готовые сборки (`.img` / `.zip` / `SHA256SUMS.txt`):** [`OrangeFox-tulip-R12/releases`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases)
 - **Сборки, логи и кэши CI:** [`OrangeFox-tulip-R12/actions`](https://github.com/Vektor010/OrangeFox-tulip-R12/actions)
-- **Ссылки на автора:** [Telegram (`@skylake159`)](https://t.me/skylake159) · [NexCore PC (`@nexcorepc`)](https://t.me/nexcorepc/) · [YouTube (`@Skylake159`)](https://www.youtube.com/@Skylake159/videos) · [GitHub (`Vektor010`)](https://github.com/Vektor010)
+- **Ссылки на автора:** [Telegram (`@skylake159`)](https://t.me/skylake159) · [Канал Telegram (`@nexcorepc`)](https://t.me/nexcorepc) · [GitHub (`Vektor010`)](https://github.com/Vektor010)
 
 ---
 
@@ -60,7 +60,8 @@
 
 | Узел | Было ранее | Исправление в сборке |
 | :--- | :--- | :--- |
-| **Авторство и чёрно-оранжевая тема** | Светлая тема `Cream` (`#F9F1E7`), без закреплённого мейнтейнера | `OF_MAINTAINER := Skylake159`; [`ci/apply_ci_patches.py`](ci/apply_ci_patches.py) устанавливает чёрную тему `styles/Black.xml` (`#000000`) + оранжевый акцент `#ed6f02` по умолчанию |
+| **Авторство, аватар и тема** | Светлая тема `Cream` (`#F9F1E7`), стандартный силуэт в About | `OF_MAINTAINER := Skylake159`; [`ci/apply_ci_patches.py`](ci/apply_ci_patches.py) задаёт чёрную тему `styles/Black.xml` (`#000000` + `#ed6f02`), круглое фото автора (`About/maintainer.png`) и обновлённый `/twres/credits.txt` |
+| **Разблокировка свайпом** | Из за `real_gestures_enable=1` слайдер скрывался, оставалась зона 48 px | По умолчанию включены `real_gestures_enable=0` и `navbar_disable=0` (классический видимый слайдер), а запасная зона жеста расширена до `240 px` (`sense=160`) |
 | **Сенсор (`NVT-ts`) и пробуждение** | Конфликт `TW_SCREEN_BLANK_ON_BOOT` и `TW_NO_SCREEN_BLANK` без `FOX_NO_BLANK_DT2W` | Удалён `TW_SCREEN_BLANK_ON_BOOT`, включён `TW_NO_SCREEN_BLANK := true` + `FOX_NO_BLANK_DT2W := 1` (снижение яркости до `0` без отключения панели и сенсора) |
 | **Заряд батареи (`0%`)** | Отсутствие HAL `android.hardware.health@2.1` давало `0%` и спам каждую секунду | Включены `TW_USE_LEGACY_BATTERY_SERVICES := true`, `OF_USE_LEGACY_BATTERY_SERVICES := 1` и `TW_CUSTOM_BATTERY_PATH := "/sys/class/power_supply/battery"` |
 | **MTP и имя устройства (`Windows`)** | Ошибка `mtp.gs0` (`EBUSY`); `mtp_MtpServer.cpp` передавал `ro.build.product` (`tulip`) + старый кэш `Note 5 Pro` (`05C6:9039`) | Настроен `ffs.mtp` (`18D1:4EE2`) в [`recovery/root/init.recovery.usb.rc`](recovery/root/init.recovery.usb.rc), а `mtp_MtpServer.cpp` пропатчен на передачу `Xiaomi` / `Redmi Note 6 Pro` |
@@ -136,8 +137,7 @@ fastboot reboot recovery
 [![GitHub Repo](https://img.shields.io/badge/Репозиторий-OrangeFox--tulip--R12-050814?style=for-the-badge&logo=github&logoColor=00F0FF)](https://github.com/Vektor010/OrangeFox-tulip-R12)
 [![GitHub Profile](https://img.shields.io/badge/GitHub-Vektor010-050814?style=for-the-badge&logo=github&logoColor=8B5CF6)](https://github.com/Vektor010)
 [![Telegram Personal](https://img.shields.io/badge/Telegram-%40skylake159-050814?style=for-the-badge&logo=telegram&logoColor=00F5FF)](https://t.me/skylake159)
-[![Telegram Channel](https://img.shields.io/badge/Telegram-NexCore_PC_%7C_%40nexcorepc-050814?style=for-the-badge&logo=telegram&logoColor=00F5FF)](https://t.me/nexcorepc/)
-[![YouTube](https://img.shields.io/badge/YouTube-%40Skylake159-050814?style=for-the-badge&logo=youtube&logoColor=FF00E5)](https://www.youtube.com/@Skylake159/videos)
+[![Telegram Channel](https://img.shields.io/badge/Telegram-%40nexcorepc-050814?style=for-the-badge&logo=telegram&logoColor=10B981)](https://t.me/nexcorepc)
 
 <br>
 
