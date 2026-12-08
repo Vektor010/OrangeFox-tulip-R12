@@ -1,271 +1,388 @@
+<!-- 1. Project Banner & 2. Language Switch -->
 <div align="center">
 
 <a href="https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17">
-  <img src="assets/branding/hero_orangefox_r12.jpg" width="820" alt="OrangeFox R12 · Redmi Note 6 Pro (tulip) · Android 17 + дешифрование FBEv2"/>
+  <img src="assets/branding/hero_orangefox_r12.jpg" width="820" alt="OrangeFox R12.0 · Xiaomi Redmi Note 6 Pro (tulip) · Дешифрование FBEv2 проверено"/>
 </a>
 
-# 🔓 OrangeFox R12.0 (tulip) · Шифрование FBEv2 РАБОТАЕТ! (Проверено на Android 17)
+# 🦊 OrangeFox R12.0 · Redmi Note 6 Pro (`tulip`)
 
-**TWRP / OrangeFox Recovery для Xiaomi Redmi Note 6 Pro (`tulip`) · Дешифрование `/data` (`FBEv2`) · Ядро A17 4.19.325 · Динамика и GSI (`fastbootd`)**
+**Понятный сенсорный Recovery для новичков · Рабочее дешифрование FBEv2 (проверено на Android 17) · Динамические разделы и GSI**
 
-[![FBEv2](https://img.shields.io/badge/FBEv2_Дешифрование-ПРОВЕРЕНО_(Android_17)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#decryption)
-[![Release](https://img.shields.io/badge/Unofficial_Release-R12.0--A17-00F0FF?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
-[![Maintainer](https://img.shields.io/badge/Maintainer-Skylake159-F59E0B?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010)
-[![Actions](https://img.shields.io/badge/CI-GitHub_Actions_%2B_ccache-8B5CF6?style=flat-square&logo=githubactions&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/actions)
-[![Donate](https://img.shields.io/badge/Поддержать-DonationAlerts-FF6B00?style=flat-square&logo=ko-fi&logoColor=FFFFFF)](https://www.donationalerts.com/r/nexcorepc)
+<a id="language-switch"></a>
 
 [![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](README.ru.md)
+
+[![FBEv2](https://img.shields.io/badge/FBEv2_Дешифрование-ПРОВЕРЕНО_(Android_17)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#encryption-fix)
+[![Release](https://img.shields.io/badge/Unofficial_Release-R12.0--A17-00F0FF?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
+[![Device](https://img.shields.io/badge/Устройство-Redmi_Note_6_Pro_(tulip)-F59E0B?style=flat-square&logo=xiaomi&logoColor=FFFFFF)](#compatibility)
+[![Donate](https://img.shields.io/badge/Поддержать-DonationAlerts-FF6B00?style=flat-square&logo=ko-fi&logoColor=FFFFFF)](https://www.donationalerts.com/r/nexcorepc)
 
 ![Разделитель](assets/branding/cyber_60fps_divider.svg)
 
 </div>
 
-> **Актуальная ссылка на скачивание (всегда обновляется здесь):**
-> **[`https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)**
-
-<a id="toc"></a>
-## 📋 Содержание
-
-- [Рабочее дешифрование FBEv2 (статус проверки)](#decryption)
-- [Как мы починили шифрование (разбор под капотом)](#how-decryption-fixed)
-- [Инструкция по прошивке GSI (OrangeFox TWRP и `fastbootd`)](#gsi-guide)
-- [Безопасная проверка и прошивка рекавери](#flash-guide)
-- [Ядро A17 и аппаратный аудит](#kernel-a17)
-- [Полный список исправлений](#fixes)
-- [Безопасность разделов и форматирование](#partitions)
-- [Важно для владельцев Redmi Note 5 Pro (`whyred`) и `bouquet`](#whyred)
-- [Облачная сборка и persistent cache](#cloud-build)
-- [Автор сборки, донат и связанные проекты](#author)
-- [GitHub-теги (Topics)](#topics)
-
----
-
-<a id="decryption"></a>
-## 🔓 Рабочее дешифрование FBEv2 (реальный статус проверки)
-
-**Автоматическое дешифрование `/data` и внутренней памяти `/data/media/0` теперь работает прямо «из коробки» и проверено на реальном Xiaomi Redmi Note 6 Pro (`tulip`) с зашифрованным Android 17!**
-
-- **`twrp.decrypt.done=true` и `twrp.all.users.decrypted=true`** при чистом холодном старте рекавери, без единой ручной команды.
-- **Сохранение настроек и полный MTP:** папка `/sdcard/Fox`, настройки OrangeFox, логи и бэкапы сохраняются на шифрованных прошивках, а внутренняя память сразу видна по MTP (`Xiaomi / Redmi Note 6 Pro`).
-- **0 ошибок в `/tmp/recovery.log`:** все 5 системных криптослужб (`hwservicemanager`, `keystore2`, `qseecomd`, `android.hardware.keymaster@3.0-service`, `android.hardware.gatekeeper@1.0-service`) стартуют автоматически в штатном порядке.
-
-| Сценарий шифрования | Статус проверки | Подробности |
-| :--- | :--- | :--- |
-| **Android 17 (`InfinityX`, SDK 36), штатное шифрование** | 🟢 **ПРОВЕРЕНО** | Проверено вживую на `tulip` (`aes-256-xts` / `aes-256-cts:v2`, холодный старт с флешки и через `fastboot boot`, `/data/media/0` открыт) |
-| **Блокировка PIN / графический ключ / пароль (`synthetic password`)** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Патчи `KeystoreInfo::backupDatabase` (`sqlite3_backup`) и `fscrypt_reload_de_keys` вшиты в сборку, ожидается проверка на устройстве с паролем |
-| **Шифрованные прошивки Android 12 / 13 / 14 / 15 / 16** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Используется та же база QTI `keymaster@3.0` + `FBEv2` + защита от понижения SPL в `prepdecrypt.sh`, но на A12–A16 пока не тестировалось |
-
-<div align="center">
-
-![Схема автодешифрования FBEv2](assets/branding/fbev2_chain_ru.svg)
-
-</div>
-
----
-
-<a id="how-decryption-fixed"></a>
-## 🧠 Как мы починили шифрование (разбор под капотом)
-
-Чтобы завести **FBEv2-дешифрование** в базе **`fox_16.0` (Android 16/17)** на `SDM636` (`tulip`), пришлось распутать и устранить цепочку из пяти связанных сбоев:
-
-| # | Найденная причина поломки | Реализованное инженерное решение |
-| :--- | :--- | :--- |
-| **1** | **Битые криптобинарники от `fox_12.1` (`tedomi2705`)** требовали `/sbin/linker64`, отсутствующую библиотеку `ubsan`, несовпадающий символ `libpuresoftkeymasterdevice.so` и искали несуществующий `/vendor/firmware_mnt/image/keymaster.mdt` | Заменены на проверенные по байтам бинарники QTI `qseecomd`, `keymaster@3.0` и `gatekeeper@1.0`, совпадающие с живым `/vendor` `tulip`, со стандартным `/system/bin/linker64` и `/dev/binderfs` |
-| **2** | **Ошибка QSEE Keymaster `-38` (`Configure failed`)** на прошивках с более старым патчем безопасности (`2026-09-01`) по сравнению с рекавери (`2026-11-01`) | В `prepdecrypt.sh` добавлена **защита от понижения (no-downgrade)** для `ro.build.version.security_patch` и OS Version, а также монтирование `/dev/block/mapper/*` |
-| **3** | **Зависание на заставке из-за отсутствующего VINTF-манифеста:** `hwservicemanager` не находил `/system/etc/vintf/manifest.xml`, получал `-2`, отключался (`hwservicemanager.disabled=true`) и стопорил запуск HAL | В [`recovery/root/system/etc/vintf`](recovery/root/system/etc/vintf) добавлены системный `manifest.xml` (`android.hidl.manager@1.2::IServiceManager/default`) и `compatibility_matrix.xml` |
-| **4** | **Гонка запуска служб + блокировка базы Keystore2 в Android 16/17:** ранний старт сервисов и `copySqliteDb` не работали с активной WAL-базой | Убран преждевременный старт в `init.recovery.qcom.rc` (строго после `crypto.ready=1`), добавлены безопасный снимок `KeystoreInfo::backupDatabase` (`sqlite3_backup`) и `fscrypt_reload_de_keys` |
-| **5** | **Превышение лимита загрузчика `tulip` (`33 МиБ` на сжатый ramdisk)** после добавления криптобиблиотек (`34.9 MiB > 33.0 MiB`) | Проведён строгий ELF-аудит зависимостей и удалено 17 неиспользуемых библиотек (`6.95 МБ` без сжатия, `0` потерянных зависимостей) |
-
----
-
-<a id="gsi-guide"></a>
-## 🚀 Инструкция по прошивке GSI (OrangeFox TWRP и `fastbootd`)
-
-### Реальная разметка динамических разделов на `tulip`
-
-На `tulip` используются **динамические разделы `qti_dynamic_partitions`**, объединённые поверх физических разделов `system`, `vendor` и `cust` (`871,366,656` байт) в [`BoardConfig.mk`](BoardConfig.mk) и [`recovery.fstab`](recovery.fstab).
-
-- **Размер логического `system` не фиксирован:** каждая динамическая прошивка при установке сама подгоняет `/dev/block/mapper/system` под свой объём, а остаток держит в пуле `qti_dynamic_partitions` свободным.
-- **Реальный пример замеров на телефоне (`InfinityX` A17, 64 ГБ — НЕ является универсальным стандартом для всех ROM):**
-  - Физические разделы: `by-name/system = 5,220,859,904` Б (`~4.86 GiB`), `vendor = 2,147,483,648` Б (`2.0 GiB`), `cust = 871,366,656` Б (`~831 MiB`)
-  - Логические разделы: `system = 1,425,793,024` Б (`~1.33 GiB`), `system_ext = ~971 MiB`, `product = 626,683,904` Б (`~598 MiB`), `vendor = ~679 MiB`, `odm = 228 KiB`
-  - Неразмеченный свободный пул (`/system/bin/lptools free`): **`2,453,708,800` Б (`~2.28 GiB`)**
-
-### Таблица выбора метода
-
-| Способ | Что нужно | Когда выбирать | Реальный статус аудита |
-| :--- | :--- | :--- | :--- |
-| **Способ 1: OrangeFox `Install Image`** | Без ПК | GSI `.img` помещается в текущий размер `system` (например `<= 1.33 GiB` на замеренной схеме) | 🟢 **Путь проверен:** `/system_image` привязан к `/dev/block/mapper/system` в [`twrp.flags`](recovery/root/system/etc/twrp.flags), метаданные `super` не затираются |
-| **Способ 2: Встроенный `fastbootd`** | ПК и USB-кабель | Крупные GSI (`1.5 – 3.5+ ГБ`), требующие расширения `system` | 🟡 **Частично проверен:** `TW_INCLUDE_FASTBOOTD := true` и вход через `Меню → Перезагрузка → Fastboot` (`VID_18D1&PID_4EE0`) подтверждены на устройстве; на Windows старый драйвер Xiaomi 2016 года требует выбора `Android Bootloader Interface` (код 28); сама команда `fastboot flash system` **вживую на GSI ещё не прогонялась** |
-
-> ⚠️ **КРИТИЧЕСКИЕ ПРАВИЛА БЕЗОПАСНОСТИ ПЕРЕД ПРОШИВКОЙ GSI:**
-> - **Сделайте резервную копию (`Backup`):** сохраните `Boot`, `Persist`, `Modem` и `EFS`. Они заблокированы от случайной очистки в `twrp.flags` и `partition.cpp`, никогда не пытайтесь форматировать их принудительно.
-> - **Не трогайте `Cust` при обычной прошивке GSI:** активные динамические разделы (`system_ext` и др.) хранят экстенты на `cust`.
-> - **`Format Data` полностью стирает ваши данные:** выполнение **Очистка → Форматировать Data (`yes`)** безвозвратно удаляет все файлы во внутренней памяти (`/sdcard`), фото, загрузки, приложения и ключи шифрования.
-
----
-
-### Способ 1: Прошивка через OrangeFox `Install Image` (без ПК)
-
-Подходит, если распакованный `.img` помещается в текущий объём `/dev/block/mapper/system`:
-
-1. Скопируйте распакованный `.img` файл GSI (если он в `.img.xz`, предварительно распакуйте) на MicroSD или во внутреннюю память.
-2. В OrangeFox перейдите в **Файлы / Установка → Установить образ (`Install Image`)**.
-3. Выберите `.img` → отметьте **`System Image`** (`/dev/block/mapper/system`) → свайпните для прошивки.
-4. *(Только при смене базы ROM или по требованию GSI)*: выполните **Очистка → Форматировать Data (`yes`)** *(⚠️ **удаляет все пользовательские данные в `/data` и `/sdcard`**)*.
-5. Нажмите **Перезагрузка → Система**.
+> **Быстрый переход:** [Скачать Recovery](#download) · [Первая установка](#installation) · [Прошивка GSI](#gsi-guide) · [Фикс шифрования](#encryption-fix) · [Частые вопросы](#faq) · [Для разработчиков](docs/TECHNICAL.ru.md)
 
 <details>
-<summary>🧪 Экспериментально / для опытных: расширение <code>system</code> через встроенный <code>lptools</code> (вживую с GSI не тестировалось)</summary>
+<summary>📋 Полное содержание (нажмите, чтобы раскрыть)</summary>
 
-> ⚠️ **Важно:** синтаксис `/system/bin/lptools` проверен прямо в нашей сборке (`Usage: /system/bin/lptools resize <partition name> <newsize>`), **однако живое изменение размера с последующей прошивкой GSI `> 1.33 GiB` внутри TWRP не тестировалось**. Не меняйте размеры вслепую без проверки свободного пула.
-
-1. Проверьте свободный остаток пула в **Терминале OrangeFox**:
-
-```bash
-lptools free
-```
-
-2. Только если `Free space` хватает на нужный размер *(пример для `3.5 GiB` = `3758096384` байт; после изменения размера перезагрузите recovery перед записью `System Image`)*:
-
-```bash
-lptools resize system 3758096384
-```
+1. [Баннер и переключение языка](#language-switch)
+2. [О проекте и для чего это нужно](#about)
+3. [Главные возможности](#features)
+4. [Исправление шифрования (`FBEv2`)](#encryption-fix)
+5. [Скачать Recovery](#download)
+6. [Пошаговая установка (для новичков)](#installation)
+7. [Инструкция по прошивке GSI](#gsi-guide)
+8. [Совместимость и важное про `whyred`](#compatibility)
+9. [Важные предупреждения](#warnings)
+10. [FAQ и решение проблем](#faq)
+11. [Список изменений (Changelog)](#changelog)
+12. [Инструкция по сборке](#build)
+13. [Авторы и благодарности](#credits)
+14. [Лицензия](#license)
 
 </details>
 
 ---
 
-### Способ 2: Через встроенный `fastbootd` (с ПК, для крупных GSI `1.5 – 3.5+ ГБ`)
+<a id="about"></a>
+## 📱 О проекте (`OrangeFox Recovery R12.0`)
 
-В [`BoardConfig.mk`](BoardConfig.mk) включён `TW_INCLUDE_FASTBOOTD := true` и встроен `/system/bin/fastbootd`.
+**OrangeFox Recovery R12.0** (`fox_16.0`) — это современное сенсорное кастомное рекавери для **Xiaomi Redmi Note 6 Pro (`tulip`)** с поддержкой **ядра Android 17** и **динамических разделов**.
 
-1. **Вход в `fastbootd` из OrangeFox:** нажмите **Меню → Перезагрузка → Fastboot** (или `adb shell twrp reboot fastboot`).
-   - *Проверено на `tulip`:* этот пункт запускает `fastbootd` с USB ID `VID_18D1&PID_4EE0`. **Команда `adb reboot fastboot` на загрузчике `tulip` НЕ запускает `fastbootd` — всегда входите через меню OrangeFox или `twrp reboot fastboot`.**
-2. **Нюанс драйвера на Windows (`PID_4EE0`):** если `fastboot devices` пустой, старый драйвер Xiaomi 2016 года (`android_winusb.inf`) не знает `PID_4EE0` (в Диспетчере устройств висит `Redmi Note 6 Pro` с **Кодом 28**). Откройте **Диспетчер устройств → Обновить драйвер → Найти на компьютере → Выбрать из списка → Устройство Android → `Android Bootloader Interface`**.
-3. *(Стандартный сценарий AOSP `fastbootd` — живая прошивка GSI на `tulip` ещё не тестировалась)* Проверьте связь и прошейте `system`:
+Если говорить просто: рекавери запускается отдельно от обычного Android и позволяет безопасно:
+- **Устанавливать кастомные прошивки (`.zip`) и образы систем GSI (`.img`).**
+- **Делать резервные копии (Backup)** системы и уникальных данных связи телефона (IMEI / Modem / EFS).
+- **Восстанавливать телефон**, если сам Android перестал загружаться.
 
-```bash
-fastboot devices
-fastboot getvar is-userspace
-fastboot getvar is-logical:system
-fastboot flash system gsi_system.img
-```
+- **Сложные термины простыми словами:**
+  - **Прошивка (`.zip`):** полный архив Android именно под `tulip` со всеми драйверами и системными файлами.
+  - **GSI (`.img`):** «универсальный» образ только самой системы Android, который ставится поверх существующего vendor на телефоне.
+  - **Обычный `fastboot` vs `fastbootd`:** обычный `fastboot` (кролик Xiaomi) служит для прошивки самого `recovery.img`; а **`fastbootd`** запускается прямо из OrangeFox и нужен ПК для автоматического расширения динамических разделов под крупные GSI.
 
-> ⚠️ **НЕ удаляйте `product` (`fastboot delete-logical-partition product`) вслепую!**
-> Проверка на живом `tulip` (`InfinityX`) показала, что раздел `/dev/block/mapper/product` (`~598 MiB`) реально содержит **`app/`, `priv-app/`, `framework/`, `overlay/`, `lib/`, `lib64/`**. При этом в пуле `qti_dynamic_partitions` **уже свободно `~2.28 GiB`**, что позволяет расширить `system` до `~3.61 GiB` **вообще не трогая `product`**. Удалять `product` допустимо только если ваш GSI прямо этого требует, свободного пула не хватает, и вы понимаете, что для возврата на обычный динамический ROM потом понадобится полная прошивка ROM-архива для пересоздания `product`.
-
-4. **Возврат в OrangeFox и `Format Data`:**
-   - ⚠️ Аудит на устройстве подтвердил, что из обычного загрузчика `tulip` (`aboot`) команда **`fastboot reboot recovery` загружает Android OS вместо рекавери**. Используйте кнопку **`Reboot to Recovery`** прямо на экране `fastbootd` телефона (либо зажмите **Громкость Вверх + Питание** при перезагрузке).
-   - При чистой установке GSI выполните **Очистка → Форматировать Data** *(⚠️ **удаляет все личные данные**)* и загрузитесь в систему.
+> 🧑‍💻 *Интересуют подробности ядра, библиотек, ELF-аудита и облачной сборки? Откройте [Техническую документацию для разработчиков](docs/TECHNICAL.ru.md).*
 
 ---
 
-<a id="flash-guide"></a>
-## ⚡ Безопасная проверка и прошивка рекавери
+<a id="features"></a>
+## ✨ Главные возможности
 
-> **Всегда качайте актуальный билд по ссылке релиза:** [`https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
+| Возможность | Что это даёт пользователю |
+| :--- | :--- |
+| **Рабочее дешифрование FBEv2** | Память на зашифрованном Android 17 открывается сама — без кракозябр вместо папок, а настройки OrangeFox сохраняются |
+| **Ядро Android 17 (`4.19.325`)** | Плавный экран, рабочий тачскрин (`NVT-ts`), точный процент батареи и передача файлов по USB (`MTP`) |
+| **Динамика + `fastbootd`** | Безопасные пути для прошивки динамических разделов и встроенный режим `fastbootd` для больших GSI |
+| **Защита от кирпича** | Важнейшие разделы `Persist`, `Modem`, `EFS` и загрузчик заблокированы от случайной очистки (при этом `Backup` работает) |
+| **Удобный интерфейс** | Чёрно-оранжевая тема, видимый ползунок разблокировки свайпом и оформленная страница автора `Skylake159` |
 
-### Безопасный тест без перезаписи (в ОЗУ)
+---
+
+<a id="encryption-fix"></a>
+## 🔐 Исправление шифрования (`FBEv2`)
+
+### Что это меняет на практике
+
+На старых рекавери при зашифрованной прошивке папки во внутренней памяти превращались в случайный набор букв (`u9aBx...`), а все настройки OrangeFox сбрасывались после перезагрузки. Здесь память расшифровывается автоматически при запуске, поэтому работают бэкапы, загрузки, MTP на ПК и сохранение настроек в `/sdcard/Fox`.
+
+<div align="center">
+
+![Схема дешифрования FBEv2](assets/branding/fbev2_chain_ru.svg)
+
+</div>
+
+### Честный статус проверки
+
+| Сценарий | Статус | Подробности |
+| :--- | :--- | :--- |
+| **Android 17 (`InfinityX`), штатное шифрование** | 🟢 **ПРОВЕРЕНО** | Проверено на реальном `tulip` при холодном старте (`twrp.decrypt.done=true`, `/data/media/0` открыт, `0` ошибок в `recovery.log`) |
+| **Пароль / PIN / графический ключ на экране** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Патчи для работы с защитой экрана (`Keystore2` снимок и перезагрузка ключей) вшиты, но ждут живого теста от пользователей |
+| **Зашифрованные ROM Android 12–16** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Используется та же криптобаза и защита от понижения патча безопасности, но на A12–A16 пока не тестировалось |
+
+<details>
+<summary>Что делать, если вместо папок всё равно видны случайные символы?</summary>
+
+1. **Что потребуется:** сам телефон (и при необходимости MicroSD или ПК).
+2. **Что проверить:** зайдите в **Меню → О программе** и убедитесь, что вариант сборки указан как **`F2FS-FBEv2`** (а не `NoEnc`).
+3. **Что сделать:** если в Android стоял PIN или графический ключ и ввод пароля не открывает память, временно снимите пароль блокировки экрана в настройках Android, перезагрузитесь обратно в OrangeFox либо скопируйте важные файлы через USB в самой системе.
+4. **Как понять, что сработало:** откройте **Файлы** в OrangeFox — должны отображаться обычные папки `Download`, `DCIM`, `Pictures`, `Fox`.
+5. **Если не помогло:** перепроверьте релиз [`R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17) — возможно, на разделе `recovery` в памяти телефона всё ещё остался старый образ `NoEnc`.
+
+</details>
+
+---
+
+<a id="download"></a>
+## 📥 Скачать Recovery
+
+> **Актуальная ссылка на скачивание:**
+> **[`https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)**
+
+| Файл на странице релиза | Для чего скачивать |
+| :--- | :--- |
+| **`recovery.img`** | Для **первой установки с ПК** через `fastboot` (`fastboot flash recovery recovery.img`) |
+| **`OrangeFox-R12.0_F2FS-FBEv2-Unofficial-tulip.zip`** | Для **обновления прямо из уже установленного** TWRP или OrangeFox (`Установка → .zip`) |
+| **`SHA256SUMS.txt`** | Контрольные суммы для проверки целостности скачанных файлов |
+
+---
+
+<a id="installation"></a>
+## ⚙️ Пошаговая установка (для новичков)
+
+### 1. Первая установка через ПК (Fastboot)
+
+1. **Что потребуется:** компьютер, USB-кабель, [утилиты `platform-tools` (`fastboot` / `adb`)](https://developer.android.com/tools/releases/platform-tools) и **разблокированный загрузчик** на `tulip`.
+2. **Что скачать:** файл **`recovery.img`** со страницы [`R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17) в папку с `fastboot.exe`.
+3. **Что сделать:**
+   - Выключите телефон, затем зажмите **Громкость Вниз + Питание** до появления экрана `FASTBOOT`.
+   - Подключите к ПК и сначала проверьте запуск в оперативной памяти (ничего не перезаписывает):
 
 ```bash
 fastboot boot recovery.img
 ```
 
-*(Особенность загрузчика `tulip`: перед повторным `fastboot boot` подряд выполните `fastboot reboot bootloader`.)*
-
-### Постоянная прошивка
-
-1. **Через Fastboot с ПК:**
+   - Когда убедитесь, что всё запустилось, снова зайдите в Fastboot (**Перезагрузка → Bootloader**) и прошейте постоянно:
 
 ```bash
 fastboot flash recovery recovery.img
 ```
 
-*(После `fastboot reboot` на `tulip` зажмите **Громкость Вверх + Питание**, либо из системы выполните `adb reboot recovery`.)*
-
-2. **Или прошейте `.zip` архив прямо из текущего TWRP/OrangeFox:** **Установка → выбрать `OrangeFox-R12.0_F2FS-FBEv2-Unofficial-tulip.zip` → свайп**.
-
----
-
-<a id="kernel-a17"></a>
-## ⚙️ Ядро A17 и аппаратный аудит
-
-- **Рабочее ядро:** Android 17 `Linux 4.19.325-cip136-st20-SouthWest-NG-0.23.0` (вшито в [`prebuilt/Image.gz-dtb`](prebuilt/Image.gz-dtb), `19,428,196` байт, оставлен единственный DTB `SDM 636 PM660 + PM660L MTP E7T` для `tulip` через [`ci/trim_dtb.py`](ci/trim_dtb.py)).
-- **Жёсткий контроль в CI:** на этапах подготовки и постпроверки `Validate size` сверяются SHA-256 ядра, строка версии, наличие единственного DTB `E7T` внутри итогового `recovery.img`, длина cmdline `< 512` байт и сжатый ramdisk `<= 33 MiB`.
-- **Проверенные драйверы и подсистемы:** `NVTCapacitiveTouchScreen` (`NVT-ts`, `msmgpio 67`, `1080x2280`), панель `mdss_dsi_nt36672a_e7t_shenchao_fhdplus_video`, `QPNP SMB2` + `FG Gen3` (`power_supply/battery`, `bms`, `usb`), `qti-haptics`, `dwc3` USB FunctionFS (`ffs.adb`, `ffs.mtp`, `ffs.fastboot`), `F2FS` + `EXT4` + Device Mapper (`dm-0`..`dm-4`).
+4. **Какие кнопки нажать:** при перезагрузке сразу зажмите **Громкость Вверх + Питание** и держите до логотипа OrangeFox. *(Важно: на `tulip` команда `fastboot reboot recovery` в обычном загрузчике запускает Android вместо рекавери!)*
+5. **Как понять, что прошло успешно:** открывается интерфейс OrangeFox, работает сенсор, отображается реальный заряд в `%`, а в **Файлах** видны ваши папки.
+6. **Что делать при ошибке:** если ПК пишет `< waiting for any device >`, смените USB-кабель/порт на USB 2.0 или установите драйвер Xiaomi/Google Android Bootloader. Если второй подряд `fastboot boot` зависает, выполните `fastboot reboot bootloader` перед запуском.
 
 ---
 
-<a id="fixes"></a>
-## 🛠️ Полный список исправлений
+### 2. Обновление внутри TWRP / OrangeFox (без ПК)
 
-| Узел | Было ранее | Исправление в сборке |
+1. **Что потребуется:** уже установленный TWRP или OrangeFox на `tulip`.
+2. **Что скачать:** **`OrangeFox-R12.0_F2FS-FBEv2-Unofficial-tulip.zip`**, скопировать во внутреннюю память или на MicroSD.
+3. **Что сделать:** открыть архив в рекавери, прошить и перезагрузиться обратно в Recovery.
+4. **Какие кнопки нажать:** **Файлы (или Установка) → выберите `OrangeFox-R12.0_F2FS-FBEv2-Unofficial-tulip.zip` → Свайп для установки → Перезагрузка в Recovery**.
+5. **Как понять, что прошло успешно:** после перезагрузки в **Меню → О программе** версия **`R12.0`**, вариант **`F2FS-FBEv2`**.
+6. **Что делать при ошибке:** если архив не открывается или ругается на файл, перекачайте `.zip` и сверьте сумму с `SHA256SUMS.txt`. Никогда не шейте архивы от других моделей Xiaomi.
+
+---
+
+### 3. Обязательный бэкап перед экспериментами (`Backup`)
+
+> ⚠️ **Сначала всегда делайте копию важных разделов перед прошивкой ROM или GSI!**
+
+1. **Что потребуется:** свободное место `4–8 ГБ` на MicroSD/USB-OTG (лучше всего) или во внутренней памяти.
+2. **Что скачать:** ничего дополнительно скачивать не нужно.
+3. **Что сделать:** сохранить разделы связи, калибровок и загрузки.
+4. **Какие кнопки нажать:** **Резервное копирование (`Backup`)** → отметьте **`Boot`**, **`Persist`**, **`Modem`**, **`EFS`** (при желании и **`Data`**) → нажмите **Выбор хранилища** (`MicroSD` / `USB-OTG`) → **Свайп для создания копии**.
+5. **Как понять, что прошло успешно:** в конце появится сообщение без ошибок (`Backup Completed`), а в папке `/Fox/BACKUPS/` появится копия с датой.
+6. **Что делать при ошибке:** если не хватает места, снимите галочку с `Data` и сохраните только `Boot`, `Persist`, `Modem`, `EFS` (они весят меньше `200 МБ`) либо выберите MicroSD.
+
+---
+
+### 4. Установка обычной прошивки (`.zip`)
+
+1. **Что потребуется:** архив кастомной прошивки (`.zip`), собранной строго для `tulip` (`Redmi Note 6 Pro`).
+2. **Что скачать:** файл прошивки `.zip` (и `GApps`/`Magisk`, если требует автор прошивки).
+3. **Что сделать:** установить архив прошивки и при переходе с другого ROM очистить данные.
+4. **Какие кнопки нажать:**
+   - **Файлы → выберите ROM `.zip` → Свайп для установки**.
+   - *(Только при смене прошивки)*: **Очистка → Форматировать Data (`Format Data`)** → введите **`yes`** *(⚠️ **удаляет все личные файлы, фото, приложения и `/sdcard`**)*.
+   - **Перезагрузка → Система**.
+5. **Как понять, что прошло успешно:** установка завершается с `0` ошибок (`status 0`), а через `2–5` минут загружается экран приветствия Android.
+6. **Что делать при ошибке:** если ZIP-прошивка `bouquet` выдаёт `Error 1: Block device cust size is too small`, перейдите к разделу [совместимости с `whyred` / `bouquet`](#compatibility).
+
+---
+
+<a id="gsi-guide"></a>
+## 🚀 Инструкция по прошивке GSI
+
+### Почему размер `system` на разных прошивках разный?
+
+На `tulip` работают **динамические разделы** (`qti_dynamic_partitions` поверх `system`, `vendor` и `cust`). Текущий размер логического `system` задаёт **установленная сейчас прошивка**:
+- Например, на замеренном `InfinityX` A17 (`64 ГБ`) под `system` было выделено **`~1.33 GiB`**, а **`~2.28 GiB`** оставалось свободными в общем пуле. *(Это пример конкретного ROM, а не постоянное число для всех прошивок и объёмов памяти!)*
+- Кнопка **`Install Image` в OrangeFox** пишет образ в текущий размер `system` (`<= текущему объёму`), тогда как **`fastbootd`** может динамически расширять `system` для больших GSI.
+
+### Таблица выбора способа
+
+| Способ | Что нужно | Когда выбирать | Реальный статус аудита |
+| :--- | :--- | :--- | :--- |
+| **Способ 1: OrangeFox `Install Image`** | Без ПК | GSI `.img` влезает в текущий размер `system` (например, `<= 1.33 GiB` на тестовой разметке) | 🟢 **Путь проверен:** `/system_image` безопасно пишет в `/dev/block/mapper/system`, метаданные `super` не затираются |
+| **Способ 2: Встроенный `fastbootd`** | ПК и USB | Крупные GSI (`1.5 – 3.5+ ГБ`), которым нужно расширение `system` | 🟡 **Частично проверен:** вход в `fastbootd` (`Меню → Перезагрузка → Fastboot`, `VID_18D1&PID_4EE0`) проверен на телефоне; сама `fastboot flash system` **вживую на GSI не тестировалась** |
+
+---
+
+### Способ 1: Установка GSI через OrangeFox `Install Image` (без ПК)
+
+1. **Что потребуется:** разблокированный загрузчик, OrangeFox и GSI `.img`, который по размеру не больше текущего `system`.
+2. **Что скачать:** скачайте GSI и **распакуйте** архив (`.img.xz` → `.img`), чтобы получился обычный `.img` файл.
+3. **Что сделать:** скопируйте `.img` на MicroSD или во внутреннюю память, прошейте как `System Image`, очистите Data при смене базы и перезагрузитесь.
+4. **Какие кнопки нажать:**
+   - **Файлы → Установить образ (`Install Image`)** → выберите `gsi.img` → отметьте **`System Image`** → **Свайп для прошивки**.
+   - **Очистка → Форматировать Data** → введите **`yes`** *(⚠️ **безвозвратно стирает все фото, загрузки, приложения и `/sdcard`**)* → **Перезагрузка → Система**.
+5. **Как понять, что прошло успешно:** запись завершается без ошибки размера, и запускается система GSI.
+6. **Что делать при ошибке:** если появляется ошибка `Size of image is larger than target device`, значит ваш `.img` больше текущего `system` — используйте **Способ 2 (`fastbootd`)** ниже.
+
+<details>
+<summary>🧪 Экспериментально (без ПК, для опытных): расширение <code>system</code> через <code>lptools</code></summary>
+
+> ⚠️ **Не тестировалось на живом GSI:** синтаксис `/system/bin/lptools resize <partition name> <newsize>` проверен в нашем образе, **но живое изменение размера с прошивкой крупного GSI без ПК не проверялось**.
+
+```bash
+lptools free
+lptools resize system 3758096384
+```
+
+*(Выполняйте только убедившись в наличии свободного места в `lptools free`; после ресайза перезагрузите recovery перед прошивкой `System Image`.)*
+
+</details>
+
+---
+
+### Способ 2: Установка крупного GSI (`1.5 – 3.5+ ГБ`) через `fastbootd` (с ПК)
+
+> *(Примечание: запуск самого режима `fastbootd` из меню OrangeFox проверен на `tulip`; команды `fastboot flash system` ниже соответствуют стандарту AOSP `fastbootd` и **вживую на GSI у нас ещё не прогонялись**.)*
+
+1. **Что потребуется:** ПК с `platform-tools`, USB-кабель и распакованный GSI `.img`.
+2. **Что скачать:** нужный вам ARM64 A/B GSI `.img` (`treble_arm64_bvN` / `bgN`).
+3. **Что сделать:**
+   - Переведите телефон в **`fastbootd` из меню OrangeFox** *(не используйте `adb reboot fastboot` — загрузчик `tulip` не запускает `fastbootd` этой командой!)*.
+   - Подключите к ПК и проверьте определение:
+
+```bash
+fastboot devices
+fastboot getvar is-userspace
+```
+
+   - Прошейте GSI в динамический `system`:
+
+```bash
+fastboot flash system gsi_system.img
+```
+
+4. **Какие кнопки нажать (на телефоне):**
+   - Для входа в `fastbootd`: **Меню → Перезагрузка → Fastboot**.
+   - После прошивки нажмите **`Reboot to Recovery`** прямо на экране `fastbootd` *(⚠️ **не** используйте `fastboot reboot recovery` из обычного загрузчика — на `tulip` он грузит Android OS!)*.
+   - Вернувшись в OrangeFox: **Очистка → Форматировать Data** (`yes` — ⚠️ **стирает все личные данные!**) → **Перезагрузка → Система**.
+5. **Как понять, что прошло успешно:** `fastboot getvar is-userspace` отвечает `yes`, `fastboot flash system` завершается `OKAY`, а после Format Data стартует GSI.
+6. **Что делать при ошибке:**
+   - **На Windows висит `< waiting for any device >`:** старый драйвер Xiaomi 2016 года не знает `PID_4EE0` (Код 28). Откройте **Диспетчер устройств → `Redmi Note 6 Pro` → Обновить драйвер → Найти на компьютере → Выбрать из списка → Устройство Android → `Android Bootloader Interface`**.
+   - **Про команду `delete-logical-partition product`:** ⚠️ **НЕ удаляйте `product` вслепую!** На проверенных прошивках `tulip` (`InfinityX`) `/dev/block/mapper/product` (`~598 MiB`) содержит рабочие `app`, `priv-app`, `framework` и `overlay`, а свободных `~2.28 GiB` и так хватает для расширения `system` до `~3.61 GiB` без удаления `product`. Плюс после удаления `product` для возврата на обычный ROM придётся заново шить полный динамический ROM-архив.
+
+---
+
+<a id="compatibility"></a>
+## 📋 Совместимость и важное про `whyred`
+
+| Устройство / Кодовое имя | Статус поддержки | Примечание |
 | :--- | :--- | :--- |
-| **Дешифрование FBEv2 (проверено на A17)** | Память не расшифровывалась, настройки сбрасывались, заставка висла | Рабочие QTI `keymaster@3.0`/`gatekeeper@1.0`/`qseecomd`, системный VINTF `manifest.xml`, защита от понижения SPL в `prepdecrypt`, снимок Keystore2 и `fscrypt_reload_de_keys` (A12–A16 и PIN ждут проверки) |
-| **Прошивка GSI** | Риск неверного пути при записи образов | Безопасный маппинг `/system_image` → `/dev/block/mapper/system` и `/vendor_image` → `/dev/block/mapper/vendor` в [`twrp.flags`](recovery/root/system/etc/twrp.flags) + `TW_INCLUDE_FASTBOOTD := true` |
-| **Авторство, аватар и шрифт** | Светлая тема, стандартная иконка и старая шапка `credits` | `OF_MAINTAINER := Skylake159`, тема `Black.xml` (`#000000` + `#ed6f02`), круглое фото автора и обновлённый `/twres/credits.txt` (шрифт `36px` `credits_box` и DonationAlerts уже в `main` для следующей сборки CI) |
-| **Разблокировка свайпом** | Слайдер скрывался за 48px-зоной | Видимый свайп-бар по умолчанию (`real_gestures_enable=0`, `navbar_disable=0`) + увеличенная зона fallback-жеста (`240px`) |
-| **Сенсор (`NVT-ts`) и пробуждение** | Конфликт пробуждения экрана | Включены `TW_NO_SCREEN_BLANK := true` + `FOX_NO_BLANK_DT2W := 1` (удалён `TW_SCREEN_BLANK_ON_BOOT`) |
-| **Заряд батареи (`0%`)** | Отсутствие HAL давало `0%` и спам логов | Включён `TW_USE_LEGACY_BATTERY_SERVICES := true` с `/sys/class/power_supply/battery` |
-| **MTP и имя устройства** | Ошибка `mtp.gs0` и имя `tulip` в Windows | Настроен `ffs.mtp` (`18D1:4EE2`) + патч `mtp_MtpServer.cpp` (`Xiaomi` / `Redmi Note 6 Pro`) |
-| **Динамика и циклы падений** | `AB_OTA_UPDATER := true` по умолчанию и сбой `qti-vibrator` | Задано `AB_OTA_UPDATER := false` в [`device.mk`](device.mk), убран битый vibrator HAL и лишние тяжёлые ассеты |
+| **Xiaomi Redmi Note 6 Pro (`tulip`)** | 🟢 **ПОДДЕРЖИВАЕТСЯ** | Целевое устройство сборки (`SDM636`, `E7T`, динамические разделы) |
+| **Xiaomi Redmi Note 5 Pro (`whyred`)** | 🔴 **НЕ ПОДДЕРЖИВАЕТСЯ** | **НЕ прошивайте `recovery.img` от `tulip` на `whyred`!** Другой экран и разметка |
+
+### ⚠️ Важно для владельцев Redmi Note 5 Pro (`whyred`) и сборок `bouquet`
+
+Пользователи, которые ищут **Redmi Note 5 Pro TWRP** или **Redmi Note 5 Pro OrangeFox**, часто сталкиваются с объединёнными прошивками **`bouquet`** (Android 15/16/17) на общей базе `whyred` + `tulip`:
+- Внутри единых ZIP-архивов `bouquet` обычно зашит размер `cust` от `whyred` (`832 MiB`) вместо точного размера `cust` на `tulip` (`871,366,656` байт), из-за чего на Redmi Note 6 Pro возникает ошибка **`Error 1: Block device cust size is too small`**.
+- Для безопасного исправления такого ROM-архива под `tulip` используйте отдельный проект автора: **[`Vektor010/bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix)**.
 
 ---
 
-<a id="partitions"></a>
-## 🔒 Безопасность разделов и форматирование
+<a id="warnings"></a>
+## ⚠️ Важные предупреждения
 
-- **`/cust` (`mmcblk0p63`):** доступен в меню `Wipe`. Так как динамический `system_ext` (`dm-4`) занимает экстенты на `cust`, патч в `TWPartition::Wipe` ([`ci/apply_ci_patches.py`](ci/apply_ci_patches.py)) безопасно вызывает `PartitionManager.Unmap_Super_Devices()` перед форматированием `/cust`.
-- **Защита критических разделов (`modem`, `persist`, `efs`, загрузчик):** разделы `persist`, `persist_image`, `firmware`, `modem`, `bluetooth`, `dsp`, `efs1`, `efs2`, `efsc`, `efsg`, `aboot`, `cmnlib`, `tz`, `rpm`, `keymaster`, `devcfg` скрыты из очистки/прошивки (`canbewiped=0`) **и** жёстко заблокированы в `partition.cpp`, но полностью поддерживают **резервное копирование и восстановление (`backup=1`)**.
-
----
-
-<a id="whyred"></a>
-## ⚠️ Важно для владельцев Redmi Note 5 Pro (`whyred`) и `bouquet`
-
-> **Предупреждение о совместимости:** данная сборка OrangeFox R12.0 / TWRP предназначена **строго для Xiaomi Redmi Note 6 Pro (`tulip`)**. **Redmi Note 5 Pro (`whyred`) этим проектом НЕ поддерживается** — **НЕ прошивайте `recovery.img` от `tulip` на `whyred`**.
-
-- **Почему здесь упоминаются запросы Redmi Note 5 Pro TWRP, Redmi Note 5 Pro OrangeFox и `bouquet`?** Единые прошивки семейства **`bouquet`** (Android 15/16/17) часто собираются на общей платформе `SDM636` для `whyred` и `tulip`.
-- **Как `tulip` связан с `whyred` (`Error 1`):** внутри унифицированных ZIP-архивов `bouquet` обычно зашита разметка раздела `cust` от `whyred` (`832 MiB`) вместо точного размера `cust` у `tulip` (`871,366,656` байт), из-за чего при установке на Redmi Note 6 Pro возникает ошибка `Error 1: Block device cust size is too small`.
-- Для безопасного исправления заголовков ZIP-прошивок `bouquet` под `tulip` используйте отдельный профильный проект автора: **[`Vektor010/bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix)**.
+1. **`Format Data` полностью удаляет личные файлы:** предварительно перенесите фото, документы и бэкапы на ПК или MicroSD.
+2. **Не прошивайте образы от `whyred` или других моделей:** используйте файлы строго для `tulip`.
+3. **Никогда не стирайте `Persist`, `Modem`, `EFS` и разделы загрузчика:** их повреждение ведёт к потере IMEI, связи, Wi-Fi и датчиков.
+4. **Не трогайте `Cust` при обычной установке GSI или ROM:** в нём хранятся части активных динамических разделов.
+5. **Не путайте `fastboot` и `fastbootd`:** обычный `fastboot` (кролик Xiaomi) нужен для прошивки самого `recovery.img`; **`fastbootd`** (включается из меню OrangeFox **Меню → Перезагрузка → Fastboot**) нужен только для прошивки и расширения `system` под крупные GSI.
 
 ---
 
-<a id="cloud-build"></a>
-## ☁️ Облачная сборка и persistent cache
+<a id="faq"></a>
+## ❓ FAQ и решение проблем
 
+<details>
+<summary>Почему версия R12.0, а не R12.1?</summary>
+
+`R12.0` — актуальная новейшая версия ядра самого проекта OrangeFox (`fox_16.0`, база Android 16/17), она новее веток `R11.1`/`R11.3`. Версии `R12.1` у разработчиков OrangeFox не существует.
+
+</details>
+
+<details>
+<summary>Рекавери стоит на заставке 15–20 секунд — это зависание?</summary>
+
+Нет, для Snapdragon 636 при включённом шифровании `FBEv2` и полной графической теме `~15–20` секунд на старте это норма. Если заставка не пропадает больше минуты, проверьте, что вы прошили актуальную сборку с [`R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17).
+
+</details>
+
+<details>
+<summary>Почему в fastbootd на Windows висит "&lt; waiting for any device &gt;"?</summary>
+
+Старый драйвер Xiaomi 2016 года не знает USB ID режима `fastbootd` (`VID_18D1&PID_4EE0`). Откройте **Диспетчер устройств → `Redmi Note 6 Pro` (Код 28) → Обновить драйвер → Найти на компьютере → Выбрать из списка → Устройство Android → `Android Bootloader Interface`**.
+
+</details>
+
+<details>
+<summary>Команда `fastboot reboot recovery` загрузила обычный Android вместо OrangeFox!</summary>
+
+Загрузчик Xiaomi `tulip` (`aboot`) игнорирует флаг перезагрузки в рекавери для этой команды. После прошивки зажмите **Громкость Вверх + Питание**, а из `fastbootd` нажимайте **`Reboot to Recovery`** прямо на экране телефона.
+
+</details>
+
+<details>
+<summary>Прошивка выдала "Error 1: Block device cust size is too small"</summary>
+
+В архиве `bouquet` прописан заголовок `cust` от `whyred`. Исправьте сам ZIP прошивки утилитой [`Vektor010/bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix).
+
+</details>
+
+---
+
+<a id="changelog"></a>
+## 📝 Список изменений (Changelog)
+
+- **Актуальный релиз (`R12.0-A17` · `F2FS-FBEv2`):**
+  - Запущено автоматическое дешифрование `FBEv2` на холодном старте (проверено на Android 17): QTI криптослужбы, системный VINTF `manifest.xml`, защита от понижения патча безопасности в `prepdecrypt`, снимок `Keystore2` и `fscrypt_reload_de_keys`.
+  - Оптимизирован размер ramdisk под лимит загрузчика `tulip` (`33 MiB`).
+  - Исправлены пути `/system_image` и `/vendor_image` на `/dev/block/mapper/*` в `twrp.flags`.
+  - Встроено живое ядро Android 17 `4.19.325-cip136-st20-SouthWest-NG-0.23.0` (единственный DTB `E7T`), фикс пробуждения `NVT-ts`, процента заряда батареи, `ffs.mtp` (`Xiaomi / Redmi Note 6 Pro`), видимый слайдер свайпа и защита критических разделов.
+  - *(В следующей сборке CI из `main` добавится увеличенный шрифт `36px` в «Подробнее» и ссылка DonationAlerts.)*
+
+---
+
+<a id="build"></a>
+## 🛠️ Инструкция по сборке
+
+Проще всего собрать образ в облаке без настройки Linux на ПК:
 1. Откройте **[Actions → Build OrangeFox R12.0 (tulip) → Run workflow](https://github.com/Vektor010/OrangeFox-tulip-R12/actions/workflows/build_ofox.yml)**.
-2. Выберите `manifest_branch` (`fox_16.0`), `build_type` (`Unofficial`/`Beta`) и `skip_fbe_decryption` (`false` по умолчанию для работы FBEv2).
-3. Используется постоянный `ccache` (`-M 6G`) и `GOCACHE` со скользящими ключами `github.run_id` и безопасной очисткой в пределах `10 GiB`.
-4. При включённом `create_release` артефакты публикуются строго в тег **`R12.0-A17`**.
+2. Оставьте `manifest_branch = fox_16.0` и `skip_fbe_decryption = false` (включает дешифрование FBEv2).
+3. Скачайте готовые `.img` и `.zip` из Artifacts (или в релизе `R12.0-A17`, если отмечен `create_release`).
+
+*(Подробности локального дерева устройства, `ccache` и скриптов патчинга вынесены в [`docs/TECHNICAL.ru.md`](docs/TECHNICAL.ru.md).)*
 
 ---
 
-<a id="author"></a>
-## 👤 Автор сборки, донат и связанные проекты
+<a id="credits"></a>
+## 👥 Авторы и благодарности
 
-- **Автор (`OF_MAINTAINER`):** **`Skylake159`** (GitHub: [`Vektor010`](https://github.com/Vektor010))
-- **Последний релиз (Unofficial `R12.0-A17`):** [`releases/tag/R12.0-A17`](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
-- **Поддержать проект / Донат:** **[`donationalerts.com/r/nexcorepc`](https://www.donationalerts.com/r/nexcorepc)**
-- **Telegram:** [`@skylake159`](https://t.me/skylake159) · **Канал:** [`@nexcorepc`](https://t.me/nexcorepc)
-- **Связанный патчер для `bouquet` / `whyred`:** [`Vektor010/bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix) (исправляет `Error 1`, вызванную геометрией `cust` от `whyred` в общих сборках `bouquet`).
+- **Сопровождающий сборки (`OF_MAINTAINER`):** **`Skylake159`** ([`Vektor010`](https://github.com/Vektor010))
+- **Поддержать проект:** **[`donationalerts.com/r/nexcorepc`](https://www.donationalerts.com/r/nexcorepc)**
+- **Исходные проекты:** команда **OrangeFox Recovery** (`fox_16.0`), **TeamWin Recovery Project (`TWRP`)** и мейнтейнеры ядра Android 17 **SouthWest-NG**.
 
 ---
 
-<a id="topics"></a>
-## 🏷️ GitHub-теги (Topics)
+<a id="license"></a>
+## 📄 Лицензия
 
-`orangefox` · `twrp` · `orangefox-r12` · `fox-16` · `tulip` · `redmi-note-6-pro` · `redmi-note-5-pro` · `whyred` · `bouquet` · `sdm636` · `fbev2` · `encryption-fix` · `dynamic-partitions` · `gsi` · `fastbootd` · `f2fs` · `skylake159` · `android-recovery` · `github-actions`
+В корне репозитория нет отдельного файла `LICENSE`; дерево устройства и скрипты сборки распространяются в рамках открытых лицензий **TWRP (Apache-2.0)**, **OrangeFox Recovery (GNU GPL-3.0)** и **ядра Linux (GPL-2.0)**.
 
 ---
+
+**GitHub-теги (Topics):** `orangefox` · `twrp` · `orangefox-r12` · `fox-16` · `tulip` · `redmi-note-6-pro` · `redmi-note-5-pro` · `whyred` · `bouquet` · `sdm636` · `fbev2` · `encryption-fix` · `dynamic-partitions` · `gsi` · `fastbootd` · `f2fs` · `skylake159` · `android-recovery` · `github-actions`
 
 <div align="center">
 
 ![Разделитель](assets/branding/cyber_60fps_divider.svg)
 
-### 🌐 Наши группы, новости и соцсети · NexCore PC / Vektor010
+### 🌐 Наши группы, новости и соцсети · Vektor010
 
 > Подписывайтесь, чтобы не пропускать новые сборки, утилиты, конфиги и обновления:
 
@@ -275,6 +392,6 @@ fastboot flash recovery recovery.img
 
 <br><br>
 
-<sub>Если репозиторий оказался полезен — поставьте ⭐ Star и присоединяйтесь к нашему Telegram-сообществу!</sub>
+<sub>Если репозиторий оказался полезен — поставьте ⭐ Star на <a href="https://github.com/Vektor010/OrangeFox-tulip-R12">Vektor010/OrangeFox-tulip-R12</a> и присоединяйтесь к нашему Telegram-сообществу!</sub>
 
 </div>

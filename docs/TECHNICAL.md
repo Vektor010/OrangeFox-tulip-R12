@@ -1,0 +1,92 @@
+<div align="center">
+
+# 🛠️ OrangeFox R12.0 (`tulip`) · Technical Architecture & Hardware Audit
+
+[![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](TECHNICAL.md)
+[![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](TECHNICAL.ru.md)
+[![Back to README](https://img.shields.io/badge/Back-README-10B981?style=flat-square)](../README.md)
+
+![Divider](../assets/branding/cyber_60fps_divider.svg)
+
+</div>
+
+> This document holds low-level hardware measurements, ELF/crypto engineering details, partition protection hooks, and CI internals moved out of [`README.md`](../README.md) to keep the main page beginner-friendly.
+
+---
+
+## 1. A17 Kernel & Hardware Subsystem Audit
+
+- **Bundled Kernel:** `Linux 4.19.325-cip136-st20-SouthWest-NG-0.23.0` (`prebuilt/Image.gz-dtb`, `19,428,196` bytes).
+- **Single-DTB Trimming (`ci/trim_dtb.py`):** Strips multi-DTB entries down to the single `tulip` `SDM 636 PM660 + PM660L MTP E7T` DTB; CI verifies exact SHA-256, version string, single `E7T` DTB inside `recovery.img`, `cmdline < 512` bytes, and compressed ramdisk `<= 34,603,008` bytes (`33 MiB`).
+- **Verified Drivers & HALs:**
+  - Display & Touch: `mdss_dsi_nt36672a_e7t_shenchao_fhdplus_video` (`1080x2280`, `440 dpi`) + `NVTCapacitiveTouchScreen` (`NVT-ts`, `msmgpio 67`) with `TW_NO_SCREEN_BLANK := true` and `FOX_NO_BLANK_DT2W := 1`.
+  - Power / Battery: `QPNP SMB2` + `FG Gen3` via `TW_USE_LEGACY_BATTERY_SERVICES := true` and `/sys/class/power_supply/battery` (fixes `0%` battery reading without `health@2.1` spam).
+  - USB FunctionFS (`init.recovery.usb.rc`): `ffs.adb`, `ffs.mtp` (`18D1:4EE2`), `ffs.fastboot` (`18D1:4EE0`), plus `mtp_MtpServer.cpp` patch reporting `Xiaomi` / `Redmi Note 6 Pro`.
+  - Storage & DM: `F2FS`, `EXT4`, `qti_dynamic_partitions` (`dm-0`..`dm-4`), `AB_OTA_UPDATER := false`.
+
+---
+
+## 2. FBEv2 Decryption Root-Cause Engineering
+
+<div align="center">
+
+![FBEv2 Pipeline](../assets/branding/fbev2_chain_en.svg)
+
+</div>
+
+Five chained failures in `fox_16.0` on `SDM636` had to be resolved for cold-boot decryption:
+
+1. **Broken `fox_12.1` crypto blobs replaced:** Older `tedomi2705` blobs linked nonexistent `/sbin/linker64` and `libclang_rt.ubsan_standalone-aarch64-android.so`, mismatched `libpuresoftkeymasterdevice.so`, and pointed to `/vendor/firmware_mnt/image/keymaster.mdt`. Replaced with byte-verified QTI `qseecomd`, `android.hardware.keymaster@3.0-service`, and `android.hardware.gatekeeper@1.0-service` binaries matching live `tulip` `/vendor`, standard `/system/bin/linker64`, and `/dev/binderfs`.
+2. **Boot timing race fixed:** Removed premature `start qseecomd/keymaster/gatekeeper` in `init.recovery.qcom.rc` so `init.recovery.qcom_decrypt.rc` triggers them after `prepdecrypt` sets `crypto.ready=1`.
+3. **Keymaster `-38` (`Configure failed`) on older ROM SPLs:** `BoardConfig.mk` sets `PLATFORM_SECURITY_PATCH := 2026-11-01`. When `InfinityX` `/system/build.prop` reported `2026-09-01`, `prepdecrypt.sh` downgraded `ro.build.version.security_patch`, triggering QSEE status `-38`. Patched `prepdecrypt.sh` in `ci/apply_ci_patches.py` with no-downgrade guards for `ro.build.version.security_patch` and OS version, plus `use_mapper` support (`/dev/block/mapper/*`).
+4. **Splash-screen freeze fixed via framework VINTF:** `fox_16.0` omitted `/system/etc/vintf/manifest.xml` (`android.hidl.manager@1.2::IServiceManager/default`), causing `hwservicemanager` to set `hwservicemanager.disabled=true` and stall crypto HALs. Bundling `manifest.xml` (`3,402` B) and `compatibility_matrix.xml` (`71,968` B) resolved this cleanly.
+5. **Android 16/17 `vold` Keystore2 DB + `33 MiB` Ramdisk Budget:** Integrated `KeystoreInfo::backupDatabase` (`sqlite3_backup` snapshot) and `fscrypt_reload_de_keys`, removed premature `copySqliteDb` in `twrp.cpp`, and audited ELF `.so` dependencies to prune 17 unreferenced vendor libraries (`6,951,488` B uncompressed saved, `0` missing symbols).
+
+**Verified Live Metrics (`Build 16` cold boot on encrypted A17 `InfinityX`):**
+- `ro.orangefox.variant=F2FS-FBEv2`, `twrp.decrypt.done=true`, `twrp.all.users.decrypted=true`, `crypto.ready=1`, `hwservicemanager.ready=true`
+- Active processes: `hwservicemanager`, `keystore2`, `qseecomd`, `android.hardware.keymaster@3.0-service`, `android.hardware.gatekeeper@1.0-service`
+- `0` `^E:` lines in `/tmp/recovery.log`; `/data/media/0` and `/sdcard/Fox` readable and writable; `sys.usb.config=mtp,adb`.
+- **Untested:** Screen-lock PIN/pattern/password unlock and encrypted Android 12–16 ROMs.
+
+---
+
+## 3. Retrofit Dynamic Partitions, `lptools` & `fastbootd` Audit
+
+### Hardware Layout Example (`6357460b`, `InfinityX` A17, 64 GB)
+
+*(Exact logical allocations depend on the currently installed ROM and storage variant; not universal.)*
+
+| Device Node | Observed Size | Notes |
+| :--- | :--- | :--- |
+| `/dev/block/bootdevice/by-name/system` | `5,220,859,904` B (`~4.86 GiB`) | Physical super pool primary device |
+| `/dev/block/bootdevice/by-name/vendor` | `2,147,483,648` B (`2.0 GiB`) | Retrofitted pool member |
+| `/dev/block/bootdevice/by-name/cust` | `871,366,656` B (`~831 MiB`) | Retrofitted pool member (`mmcblk0p63`) |
+| `/dev/block/mapper/system` | `1,425,793,024` B (`~1.33 GiB`) | Allocated by `InfinityX`; target of `/system_image` in `twrp.flags` |
+| `/dev/block/mapper/system_ext` | `1,018,413,056` B (`~971 MiB`) | Dynamic logical partition |
+| `/dev/block/mapper/product` | `626,683,904` B (`~598 MiB`) | Contains `app/`, `priv-app/`, `framework/`, `overlay/`, `lib/`, `lib64/` |
+| `/dev/block/mapper/vendor` | `712,097,792` B (`~679 MiB`) | Target of `/vendor_image` in `twrp.flags` |
+| `/dev/block/mapper/odm` | `233,472` B (`228 KiB`) | Dynamic logical partition |
+| `/system/bin/lptools free` | `2,453,708,800` B (`~2.28 GiB`) | Unallocated free space in `qti_dynamic_partitions` |
+
+### `fastbootd`, Bootloader & `lptools` Behavior Verified on Device
+
+- **`lptools` (`/system/bin/lptools`, `110,968` B):**
+  - `Usage: /system/bin/lptools <create|remove|resize|replace|map|unmap|free|unlimited-group|clear-cow>`
+  - `Usage: /system/bin/lptools resize <partition name> <newsize>`
+  - Live `resize` + GSI flash via `Install Image` was **not executed** during audit.
+- **`fastbootd` (`TW_INCLUDE_FASTBOOTD := true`, `/system/bin/fastbootd` `2,123,392` B):**
+  - `twrp reboot fastboot` (GUI `Menu → Reboot → Fastboot`) enters userspace `fastbootd` cleanly (`USB\VID_18D1&PID_4EE0`, `Class_FF&SubClass_42&Prot_03`).
+  - `adb reboot fastboot` did **not** enter `fastbootd` on `tulip`.
+  - Older Xiaomi Windows drivers (`android_winusb.inf`, `11/03/2016`) do not include `PID_4EE0` and show `DEVPKEY_Device_ProblemCode: 28` until manually assigned `Android Bootloader Interface` in Device Manager.
+  - Hardware `aboot` bootloader returns `OKAY` on `fastboot reboot recovery` but **boots into Android OS instead of recovery**.
+
+---
+
+## 4. Partition Guards & Cloud CI Architecture
+
+- **`partition.cpp` Protections (`ci/apply_ci_patches.py`):**
+  - `Is_Protected_Tulip_Partition` hard-blocks `Wipe`, `Repair`, `Resize`, and UI flashing (`canbewiped=0`, `Can_Flash_Img = false`) on `/modem`, `/persist`, `/persist_image`, `/efs1`, `/efs2`, `/efsc`, `/efsg`, `/firmware`, `/bluetooth`, `/dsp`, `/aboot`, `/cmnlib`, `/tz`, `/rpm`, `/keymaster`, `/devcfg` while keeping `backup=1`.
+  - `TWPartition::Wipe` calls `PartitionManager.Unmap_Super_Devices()` safely before formatting `/cust`.
+- **GitHub Actions CI (`.github/workflows/build_ofox.yml`):**
+  - Persistent `ccache` (`-M 6G`, `compression=true`, `CCACHE_COMPILERCHECK=content`) and `GOCACHE` with rolling `github.run_id` primary keys, `restore-keys` fallbacks, and safe cache pruning within `10 GiB`.
+  - `ci/apply_ci_patches.py` applies Black (`#000000`) + Orange (`#ed6f02`) theme, visible lockscreen swipe (`real_gestures_enable=0`), circular `maintainer.png` avatar, `credits.txt`, `credits_font` (`36px` `credits_box` queued for next build), and `prepdecrypt` / `vold` patches.
