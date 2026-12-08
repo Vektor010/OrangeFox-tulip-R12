@@ -410,22 +410,20 @@ jobs:
               raise SystemExit("ERROR: Expected single tulip E7T DTB missing in final image!")
           ' "${MAIN_IMG}" "${GITHUB_WORKSPACE}/ofox/device/xiaomi/tulip/prebuilt/Image.gz-dtb"
 
-          for f in "${IMGS[@]}" "${ZIPS[@]}" "${OUT}"/OrangeFox-*.md5; do
+          cp -p "${MAIN_IMG}" "${ART}/recovery.img"
+          for f in "${ZIPS[@]}"; do
             [ -f "$f" ] && cp -p "$f" "${ART}/"
           done
-          [ -f "${ART}/recovery.img" ] || cp -p "${MAIN_IMG}" "${ART}/recovery.img"
 
           cd "${ART}"
-          md5sum * > MD5SUMS.txt
-          sha256sum *.img *.zip 2>/dev/null > SHA256SUMS.txt || sha256sum * > SHA256SUMS.txt
-          IMG_NAME=$(ls -1 OrangeFox-*.img 2>/dev/null | head -n1 || echo "recovery.img")
+          sha256sum recovery.img *.zip 2>/dev/null > SHA256SUMS.txt || sha256sum * > SHA256SUMS.txt
+          IMG_NAME="recovery.img"
           ZIP_NAME=$(ls -1 OrangeFox-*.zip 2>/dev/null | head -n1 || true)
           echo "img_size=${SIZE}" >> "${GITHUB_OUTPUT}"
           echo "img_name=${IMG_NAME}" >> "${GITHUB_OUTPUT}"
           echo "zip_name=${ZIP_NAME}" >> "${GITHUB_OUTPUT}"
           echo "build_date=$(date -u +%Y%m%d-%H%M)" >> "${GITHUB_OUTPUT}"
           ls -lh "${ART}"
-          cat MD5SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Save updated persistent ccache
