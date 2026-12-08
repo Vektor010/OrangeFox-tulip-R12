@@ -11,13 +11,12 @@
 
 <a id="language-switch"></a>
 
-[![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](README.md)
-[![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](README.ru.md)
+[![English](https://img.shields.io/badge/Language-English-0F766E.svg?style=flat-square)](README.md)
+[![Русский](https://img.shields.io/badge/Язык-Русский-6D28D9.svg?style=flat-square)](README.ru.md)
 
 [![FBEv2](https://img.shields.io/badge/FBEv2_Decryption-VERIFIED_(Android_17)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#encryption-fix)
-[![Release](https://img.shields.io/badge/Unofficial_Release-R12.0--A17-00F0FF?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
-[![Device](https://img.shields.io/badge/Device-Redmi_Note_6_Pro_(tulip)-F59E0B?style=flat-square&logo=xiaomi&logoColor=FFFFFF)](#compatibility)
-[![Donate](https://img.shields.io/badge/Donate-DonationAlerts-FF6B00?style=flat-square&logo=ko-fi&logoColor=FFFFFF)](https://www.donationalerts.com/r/nexcorepc)
+[![Release](https://img.shields.io/badge/Unofficial_Release-R12.0--A17-0F766E?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
+[![Device](https://img.shields.io/badge/Device-Redmi_Note_6_Pro_(tulip)-D97706?style=flat-square&logo=xiaomi&logoColor=FFFFFF)](#compatibility)
 
 ![Divider](assets/branding/cyber_60fps_divider.svg)
 

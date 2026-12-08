@@ -2,8 +2,8 @@
 
 # Linux Kernel GPL-2.0 Source & Build Reference (`prebuilt/Image.gz-dtb`)
 
-[![License: GPL-2.0-only](https://img.shields.io/badge/Kernel%20License-GPL--2.0--only-00F0FF.svg?style=flat-square)](../LICENSES/GPL-2.0-only.txt)
-[![Back to THIRD_PARTY_NOTICES](https://img.shields.io/badge/Notices-THIRD__PARTY__NOTICES-8B5CF6.svg?style=flat-square)](../THIRD_PARTY_NOTICES.md)
+[![License: GPL-2.0-only](https://img.shields.io/badge/Kernel%20License-GPL--2.0--only-0F766E.svg?style=flat-square)](../LICENSES/GPL-2.0-only.txt)
+[![Back to THIRD_PARTY_NOTICES](https://img.shields.io/badge/Notices-THIRD__PARTY__NOTICES-6D28D9.svg?style=flat-square)](../THIRD_PARTY_NOTICES.md)
 
 ![Divider](../assets/branding/cyber_60fps_divider.svg)
 

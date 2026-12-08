@@ -2,8 +2,8 @@
 
 # 🛠️ OrangeFox R12.0 (`tulip`) · Technical Architecture & Hardware Audit
 
-[![English](https://img.shields.io/badge/Language-English-00F0FF.svg?style=flat-square)](TECHNICAL.md)
-[![Русский](https://img.shields.io/badge/Язык-Русский-8B5CF6.svg?style=flat-square)](TECHNICAL.ru.md)
+[![English](https://img.shields.io/badge/Language-English-0F766E.svg?style=flat-square)](TECHNICAL.md)
+[![Русский](https://img.shields.io/badge/Язык-Русский-6D28D9.svg?style=flat-square)](TECHNICAL.ru.md)
 [![Back to README](https://img.shields.io/badge/Back-README-10B981?style=flat-square)](../README.md)
 
 ![Divider](../assets/branding/cyber_60fps_divider.svg)
