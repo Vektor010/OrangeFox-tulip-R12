@@ -224,9 +224,10 @@ def patch_maintainer_avatar_and_credits(build_dir: pathlib.Path) -> None:
                 "[ COMMUNITY & SUPPORT ]\n"
                 "  Telegram    : https://t.me/skylake159\n"
                 "  Channel     : https://t.me/nexcorepc\n"
-                "  Donate      : https://www.donationalerts.com/r/nexcorepc\n\n"
+                "  Donate      :\n"
+                "  https://www.donationalerts.com/r/nexcorepc\n\n"
                 "[ BUILD HIGHLIGHTS ]\n"
-                "  * Android 17 Kernel & Retrofitted Dynamic Partitions\n"
+                "  * Android 17 Kernel & Dynamic Partitions\n"
                 "  * FBEv2 Decryption (Android 12 to 17)\n"
                 "  * Fastbootd & Safe Dynamic GSI Flashing\n"
                 "  * Cust Protection (Pre-flash & Wipe Guard)\n\n"
@@ -234,6 +235,63 @@ def patch_maintainer_avatar_and_credits(build_dir: pathlib.Path) -> None:
             )
             credits_txt.write_text(header + orig, encoding="utf-8")
             print(f"Prepended Skylake159 maintainer info to {credits_txt}")
+
+    theme_dir = build_dir / "bootable/recovery/gui/theme/portrait_hdpi"
+    images_xml = theme_dir / "resources/images.xml"
+    styles_xml = theme_dir / "resources/styles.xml"
+    settings_xml = theme_dir / "pages/settings.xml"
+
+    if images_xml.is_file() and styles_xml.is_file() and settings_xml.is_file():
+        img_src = images_xml.read_text(encoding="utf-8")
+        fixed_tag = '<font name="fixed" filename="FiraCode-Regular.ttf" size="29"/>'
+        credits_font_tag = '<font name="credits_font" filename="FiraCode-Regular.ttf" size="36"/>'
+        if credits_font_tag not in img_src:
+            if fixed_tag not in img_src:
+                raise RuntimeError(f"Expected fixed font definition not found in {images_xml}")
+            images_xml.write_text(
+                img_src.replace(fixed_tag, f"{fixed_tag}\n\t\t{credits_font_tag}", 1),
+                encoding="utf-8",
+            )
+            print(f"Added credits_font (size=36) to {images_xml}")
+
+        sty_src = styles_xml.read_text(encoding="utf-8")
+        textbox_block = (
+            '\t\t<style name="textbox">\n'
+            '\t\t\t<background color="%background%"/>\n'
+            '\t\t\t<font resource="fixed" spacing="1" color="%text%"/>\n'
+            '\t\t</style>'
+        )
+        credits_style_block = (
+            '\t\t<style name="credits_box">\n'
+            '\t\t\t<background color="%background%"/>\n'
+            '\t\t\t<font resource="credits_font" spacing="2" color="%text%"/>\n'
+            '\t\t</style>'
+        )
+        if 'name="credits_box"' not in sty_src:
+            if textbox_block not in sty_src:
+                raise RuntimeError(f"Expected textbox style block not found in {styles_xml}")
+            styles_xml.write_text(
+                sty_src.replace(textbox_block, f"{textbox_block}\n\n{credits_style_block}", 1),
+                encoding="utf-8",
+            )
+            print(f"Added credits_box style to {styles_xml}")
+
+        set_src = settings_xml.read_text(encoding="utf-8")
+        credits_old = (
+            '\t\t\t<listbox style="textbox">\n'
+            '\t\t\t\t<condition var1="credits_page" var2="0"/>\n'
+            '\t\t\t\t<placement x="24" y="%tab_title_h%" w="1032" h="%credits_listbox_h%"/>\n'
+            '\t\t\t\t<read filename="/twres/credits.txt"/>\n'
+            '\t\t\t</listbox>'
+        )
+        credits_new = credits_old.replace('<listbox style="textbox">', '<listbox style="credits_box">', 1)
+        if '<listbox style="credits_box">' not in set_src:
+            if credits_old not in set_src:
+                raise RuntimeError(f"Expected about_credits listbox block not found in {settings_xml}")
+            settings_xml.write_text(set_src.replace(credits_old, credits_new, 1), encoding="utf-8")
+            print(f"Switched credits.txt listbox to credits_box in {settings_xml}")
+    else:
+        print("Warning: theme XML files missing; skipped credits_font upgrade")
 
 
 def patch_lockscreen_swipe_and_gestures(build_dir: pathlib.Path) -> None:
