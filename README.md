@@ -269,12 +269,11 @@ fastboot flash recovery recovery.img
 
 > Follow new releases, optimization tools, configs, and updates:
 
-[![Telegram](https://img.shields.io/badge/Telegram-%40nexcorepc-050814?style=for-the-badge&logo=telegram&logoColor=00F5FF)](https://t.me/nexcorepc/)
-[![Author](https://img.shields.io/badge/Telegram-%40skylake159-050814?style=for-the-badge&logo=telegram&logoColor=10B981)](https://t.me/skylake159)
-[![GitHub](https://img.shields.io/badge/GitHub-Vektor010-050814?style=for-the-badge&logo=github&logoColor=00F0FF)](https://github.com/Vektor010)
-[![Donate](https://img.shields.io/badge/Donate-nexcorepc-050814?style=for-the-badge&logo=ko-fi&logoColor=F59E0B)](https://www.donationalerts.com/r/nexcorepc)
-
 <br>
+
+<a href="https://t.me/nexcorepc/"><img src="https://img.shields.io/badge/Telegram-%40nexcorepc-050814?style=for-the-badge&logo=telegram&logoColor=00F5FF" alt="Telegram @nexcorepc"/></a> &nbsp;&nbsp; <a href="https://github.com/Vektor010"><img src="https://img.shields.io/badge/GitHub-Vektor010-050814?style=for-the-badge&logo=github&logoColor=00F0FF" alt="GitHub Vektor010"/></a> &nbsp;&nbsp; <a href="https://www.donationalerts.com/r/nexcorepc"><img src="https://img.shields.io/badge/Donate-nexcorepc-050814?style=for-the-badge&logo=ko-fi&logoColor=F59E0B" alt="Donate nexcorepc"/></a>
+
+<br><br>
 
 <sub>If this project helped you — drop a ⭐ Star on <a href="https://github.com/Vektor010/OrangeFox-tulip-R12">Vektor010/OrangeFox-tulip-R12</a> and join our Telegram community!</sub>
 
