@@ -29,7 +29,7 @@
 
 - [FBEv2 Decryption Works (Verified Status)](#decryption)
 - [How We Cracked & Fixed Decryption](#how-decryption-fixed)
-- [How to Flash GSI (TWRP & `fastbootd` Guide)](#gsi-guide)
+- [GSI Installation Guide (OrangeFox TWRP & `fastbootd`)](#gsi-guide)
 - [Safe Recovery Flash & Test Guide](#flash-guide)
 - [A17 Kernel & Hardware Audit](#kernel-a17)
 - [Fixes Included in This Build](#fixes)
@@ -80,54 +80,85 @@ Getting **FBEv2 decryption** working inside **`fox_16.0` (Android 16/17 recovery
 ---
 
 <a id="gsi-guide"></a>
-## 🚀 How to Flash GSI (TWRP & `fastbootd` Guide)
+## 🚀 GSI Installation Guide (OrangeFox TWRP & `fastbootd`)
 
-`tulip` uses **retrofitted dynamic partitions** (`super` pool `~4.86 GB` inside `cust`/`system`, managed by `qti_dynamic_partitions`).
+### Dynamic Partition Layout & Reality Check on `tulip`
 
-> **Important to understand first:** Your installed ROM controls how big the logical `system` partition currently is (for example, `InfinityX` sets `/system` to `~1.33 GB` and leaves `~2.28 GB` as unallocated free space in `super`). TWRP's `Install Image` writes directly to the existing `/system` size without resizing dynamic partitions, whereas **`fastbootd`** resizes `super` automatically!
+`tulip` uses **retrofitted `qti_dynamic_partitions`** pooled across physical `system`, `vendor`, and `cust` (`871,366,656` bytes) in [`BoardConfig.mk`](BoardConfig.mk) and [`recovery.fstab`](recovery.fstab).
 
-### Method A: Directly in OrangeFox (`No PC` — GSI fits current `/system` size, e.g. `<= 1.33 GB`)
+- **Logical `system` size is NOT fixed:** every installed dynamic ROM resizes `/dev/block/mapper/system` to fit its own build and leaves the remaining pool free in `qti_dynamic_partitions`.
+- **Example observed on hardware (`InfinityX` A17, 64 GB device — varies by ROM and is NOT universal):**
+  - Physical partitions: `by-name/system = 5,220,859,904` B (`~4.86 GiB`), `vendor = 2,147,483,648` B (`2.0 GiB`), `cust = 871,366,656` B (`~831 MiB`)
+  - Allocated logical partitions: `system = 1,425,793,024` B (`~1.33 GiB`), `system_ext = ~971 MiB`, `product = 626,683,904` B (`~598 MiB`), `vendor = ~679 MiB`, `odm = 228 KiB`
+  - Unallocated free space reported by `/system/bin/lptools free`: **`2,453,708,800` B (`~2.28 GiB`)**
 
-In [`twrp.flags`](recovery/root/system/etc/twrp.flags), `/system_image` is mapped safely to `/dev/block/mapper/system` so flashing an image **never overwrites physical `super` metadata**.
+### Which Flashing Method Should You Choose?
 
-1. Copy your extracted `.img` GSI file to internal storage or MicroSD.
+| Method | Requirement | Best For | Current Audit Status |
+| :--- | :--- | :--- | :--- |
+| **Method 1: OrangeFox `Install Image`** | No PC needed | GSI `.img` fitting inside your current logical `system` (e.g. `<= 1.33 GiB` on the example layout) | 🟢 **Target Verified:** `/system_image` maps safely to `/dev/block/mapper/system` in [`twrp.flags`](recovery/root/system/etc/twrp.flags) without overwriting `super` metadata |
+| **Method 2: Built-in `fastbootd`** | PC + USB cable | Large GSIs (`1.5 – 3.5 GB+`) that require dynamically expanding `system` | 🟡 **Partial Audit:** `TW_INCLUDE_FASTBOOTD := true` & `Menu → Reboot → Fastboot` (`VID_18D1&PID_4EE0`) verified on hardware; Windows requires `Android Bootloader Interface` driver assignment (`ProblemCode 28` on old 2016 Xiaomi drivers); live `fastboot flash system` / delete **not yet hardware-tested** |
+
+> ⚠️ **CRITICAL SAFETY RULES BEFORE FLASHING ANY GSI:**
+> - **Back up first:** Use **Backup** on `Boot`, `Persist`, `Modem`, and `EFS` before modifying system partitions. `Persist`, `Modem`, `EFS`, and bootloader partitions are locked against wiping in `twrp.flags` & `partition.cpp` — never force-erase them.
+> - **Do NOT wipe `/cust` unnecessarily:** Active dynamic partitions (`system_ext`, etc.) map extents onto `cust`. Leave `Cust` unchecked during normal GSI flashes.
+> - **`Format Data` erases ALL personal data:** Performing **Wipe → Format Data (`yes`)** permanently destroys all internal storage files (`/sdcard`), photos, downloads, apps, and encryption keys.
+
+---
+
+### Method 1: OrangeFox `Install Image` (No PC)
+
+Use this method when your uncompressed GSI `.img` fits inside your current `/dev/block/mapper/system` capacity:
+
+1. Copy the extracted raw `.img` file (if archived as `.img.xz`, extract it first) onto MicroSD or internal storage.
 2. In OrangeFox, open **Files / Install → Install Image**.
-3. Select your `gsi.img` → choose **`System Image`** → **Swipe to Flash**.
-4. *(If switching from another ROM)* Open **Wipe → Format Data** (type `yes`) or wipe Data/Cache as required by your GSI.
-5. Reboot to System.
+3. Select the GSI `.img` file → choose **`System Image`** (`/dev/block/mapper/system`) → **Swipe to Flash**.
+4. *(Only when switching ROM bases or instructed by your GSI)*: open **Wipe → Format Data** and type `yes` *(⚠️ **destroys all user data in `/data` and `/sdcard`**)*.
+5. Tap **Reboot → System**.
 
-> **Need `> 1.33 GB` without a PC?** If your `.img` is larger (`1.5 – 3.5 GB`) and fails with insufficient space in `Install Image`, use **Method B (`fastbootd`)** below (or resize `system` in OrangeFox Terminal using built-in `lptools resize system <size_in_bytes>` before flashing via `Install Image`). **Always keep backups and never touch `Cust`, `Persist`, `Modem`, or `EFS` unless intentionally wiping `Cust` for a dynamic ROM transition.**
+<details>
+<summary>🧪 Experimental / Advanced: Expanding <code>system</code> via Built-in <code>lptools</code> (Not Live-Tested on GSI)</summary>
 
-### Method B: Via Built-in `fastbootd` (Recommended for any `1.5 – 3.5 GB+` GSI)
+> ⚠️ **Experimental Notice:** The `/system/bin/lptools` binary usage syntax below is directly verified in this recovery (`Usage: /system/bin/lptools resize <partition name> <newsize>`), **but live resizing + flashing a `> 1.33 GiB` GSI in TWRP has NOT been hardware-tested yet**. Do not resize blindly without checking free pool space first.
 
-`TW_INCLUDE_FASTBOOTD := true` is enabled in [`BoardConfig.mk`](BoardConfig.mk). `fastbootd` lets `fastboot` dynamically expand `system` into the unallocated `super` pool:
+1. Check available pool bytes in OrangeFox **Terminal**:
 
-1. In OrangeFox, tap **Menu → Reboot → Fastboot** (the phone enters userspace **`fastbootd`**, NOT the old green/blue bootloader screen).
-2. Connect the phone to your PC and verify detection (`Android Bootloader Interface` / `fastbootd` PID `0x4EE0`):
+```bash
+lptools free
+```
+
+2. Only if `Free space` covers your needed expansion *(example below expands to `3.5 GiB` = `3758096384` bytes; unmap/remount cleanly or reboot recovery afterward before flashing `System Image`)*:
+
+```bash
+lptools resize system 3758096384
+```
+
+</details>
+
+---
+
+### Method 2: Built-in `fastbootd` (Via PC — For Large `1.5 – 3.5 GB+` GSIs)
+
+`TW_INCLUDE_FASTBOOTD := true` is enabled in [`BoardConfig.mk`](BoardConfig.mk), bundling `/system/bin/fastbootd`.
+
+1. **Enter `fastbootd` from OrangeFox:** tap **Menu → Reboot → Fastboot** (or `adb shell twrp reboot fastboot`).
+   - *Verified behavior on `tulip`:* `Menu → Reboot → Fastboot` boots userspace `fastbootd` cleanly (`USB\VID_18D1&PID_4EE0`). **`adb reboot fastboot` does NOT enter `fastbootd` on `tulip` bootloader — always use the OrangeFox UI button or `twrp reboot fastboot`.**
+2. **Windows Driver Check (`PID_4EE0`):** If `fastboot devices` shows nothing / `< waiting for any device >` on Windows, Xiaomi's older 2016 `android_winusb.inf` omits `PID_4EE0` (Device Manager shows `Redmi Note 6 Pro` with **Code 28**). Open **Device Manager → Update driver → Browse → Let me pick → Android Device → `Android Bootloader Interface`**.
+3. *(Standard AOSP `fastbootd` workflow — NOT yet executed against a live GSI on `tulip`)* Verify `fastbootd` and flash your GSI image:
 
 ```bash
 fastboot devices
 fastboot getvar is-userspace
-```
-
-3. Flash your GSI to the logical `system` partition:
-
-```bash
+fastboot getvar is-logical:system
 fastboot flash system gsi_system.img
 ```
 
-*(If a giant `3.2+ GB` GSI reports `Not enough space to resize partition`, free extra space from unused logical partitions first:)*
+> ⚠️ **DO NOT blindly run `fastboot delete-logical-partition product`!**
+> On live `tulip` hardware (`InfinityX`), `/dev/block/mapper/product` (`~598 MiB`) actively holds **`app/`, `priv-app/`, `framework/`, `overlay/`, `lib/`, and `lib64/`**. Moreover, **`~2.28 GiB` of unallocated free space already exists in `qti_dynamic_partitions`**, allowing `system` up to `~3.61 GiB` on that layout **without touching `product`**. Only consider removing `product` if your target GSI explicitly instructs it, you verified it fits no other way, and you accept that returning to regular dynamic ROMs later requires flashing a full dynamic ROM ZIP that recreates `product`.
 
-```bash
-fastboot delete-logical-partition product
-fastboot flash system gsi_system.img
-```
-
-4. Reboot back into OrangeFox, perform **Format Data** (if needed on clean install), and boot your GSI:
-
-```bash
-fastboot reboot recovery
-```
+4. **Return to OrangeFox for `Format Data` / Reboot:**
+   - ⚠️ Hardware audit confirmed that on Xiaomi `tulip`'s bootloader (`aboot`), **`fastboot reboot recovery` reboots into the Android OS instead of recovery**; use the on-screen **`Reboot to Recovery`** button inside `fastbootd` (or hold **Volume Up + Power** during reboot).
+   - If performing a clean GSI install, run **Wipe → Format Data** *(⚠️ **erases all user data**)* and reboot to System.
 
 ---
 
