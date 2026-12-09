@@ -46,7 +46,7 @@
 - `Build 19` (`Android 17`, без блокировки экрана): `ro.build.version.release=17`, `ro.build.version.security_patch=2026-12-01`, `twrp.decrypt.done=true`, `twrp.all.users.decrypted=true`, `keystore.crash_count=0`, `init.svc.keymaster-3-0=running`, открытые `/sdcard` и `/sdcard/Fox`, планировщик `mmcblk0` `[mq-deadline]` (`read_ahead_kb=512`, `iostats=0`).
 - `Build 17` (`Android 16`, без пароля и с паролем): `ro.orangefox.variant=F2FS-FBEv2`, проверен интерактивный ввод пароля, `0` строк `^E:` в `/tmp/recovery.log`, `sys.usb.config=mtp,adb`.
 - **Не проверялось:** PIN/пароль на Android 17 для `Build 19`, а также шифрованные прошивки Android 12–16 конкретно на заголовке `17.0.0 / 2026-12-01` из `Build 19`.
-- **Благодарность (`FBEv2` и база ядра):** особая благодарность [`xyz-sundram`](https://github.com/xyz-sundram) ([`sundrams-playground`](https://github.com/sundrams-playground)) за предоставленные деревья `bouquet`, исходные патчи дешифрования `FBEv2` / `Keystore2` и ядро `SouthWest-NG 4.19.325` (на базе `pix106`).
+- **Благодарность (`FBEv2` и база ядра):** особая благодарность [`xyz-sundram`](https://github.com/xyz-sundram) ([`@sundramsg`](https://t.me/sundramsg) · [`sundrams-playground`](https://github.com/sundrams-playground)) за предоставленные деревья `bouquet`, исходные патчи дешифрования `FBEv2` / `Keystore2` и ядро `SouthWest-NG 4.19.325` (на базе `pix106`).
 
 ---
 

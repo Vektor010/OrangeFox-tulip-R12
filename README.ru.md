@@ -374,7 +374,7 @@ fastboot flash system gsi_system.img
 ## 👥 Авторы и благодарности
 
 - **Сопровождающий сборки (`OF_MAINTAINER`):** **`Skylake159`** ([`Vektor010`](https://github.com/Vektor010))
-- **Особая благодарность (файлы шифрования `FBEv2` и ядро Android 17):** **[`xyz-sundram`](https://github.com/xyz-sundram)** ([`sundrams-playground`](https://github.com/sundrams-playground)) — за предоставленную базу деревьев `bouquet`, исходные патчи дешифрования `FBEv2` / `Keystore2` (`ofox-bouquet`) и ядро [`SouthWest-NG 4.19.325`](https://github.com/sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng), благодаря которым заработало дешифрование на Android 16 и 17.
+- **Особая благодарность (файлы шифрования `FBEv2` и ядро Android 17):** **[`xyz-sundram`](https://github.com/xyz-sundram)** ([`@sundramsg`](https://t.me/sundramsg) · [`sundrams-playground`](https://github.com/sundrams-playground)) — за предоставленную базу деревьев `bouquet`, исходные патчи дешифрования `FBEv2` / `Keystore2` (`ofox-bouquet`) и ядро [`SouthWest-NG 4.19.325`](https://github.com/sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng), благодаря которым заработало дешифрование на Android 16 и 17.
 - **Поддержать проект:** **[`donationalerts.com/r/nexcorepc`](https://www.donationalerts.com/r/nexcorepc)**
 - **Исходные проекты:** команда **OrangeFox Recovery** (`fox_16.0`), **TeamWin Recovery Project (`TWRP`)** и **[`pix106`](https://github.com/pix106)** (база ядра `SouthWest-NG 0.23.0`).
 
