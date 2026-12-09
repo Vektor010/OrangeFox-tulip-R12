@@ -82,7 +82,7 @@ jobs:
           fi
 
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
             aria2 bc bison build-essential ccache cpio curl flex \
             g++-multilib gcc-multilib git git-lfs gnupg gperf jq \
             lib32z1-dev libc6-dev-i386 libelf-dev libgl1-mesa-dev \
@@ -162,7 +162,7 @@ jobs:
           if [ "${MANIFEST_BRANCH}" = "fox_16.0" ]; then
             repo init --depth=1 -u https://gitlab.com/OrangeFox/manifest.git -b fox_16.0
             for attempt in 1 2 3; do
-              if repo sync -c --no-clone-bundle --no-tags --force-sync -j8; then break; fi
+              if repo sync -c --no-clone-bundle --no-tags --force-sync -j16; then break; fi
               echo "repo sync attempt ${attempt} failed, retrying..."
               [ "${attempt}" -eq 3 ] && exit 1
               sleep 20
@@ -372,8 +372,14 @@ jobs:
           staged_k = open(sys.argv[2], "rb").read()
           magic, ksize, kaddr, rsize, raddr, ssize, saddr, tags, pagesize, hdr_ver, os_ver = struct.unpack("<8s10I", img[:48])
           cmdline = img[64:576].split(b"\x00", 1)[0].decode("ascii", "replace")
-          print(f"Boot header: magic={magic!r} kernel={ksize} ramdisk_gz={rsize} pagesize={pagesize} hdr_ver={hdr_ver}")
+          ver_bits = os_ver >> 11
+          os_a, os_b, os_c = (ver_bits >> 14) & 0x7f, (ver_bits >> 7) & 0x7f, ver_bits & 0x7f
+          pl_bits = os_ver & 0x7ff
+          os_y, os_m = 2000 + (pl_bits >> 4), pl_bits & 0xf
+          print(f"Boot header: magic={magic!r} kernel={ksize} ramdisk_gz={rsize} pagesize={pagesize} hdr_ver={hdr_ver} os={os_a}.{os_b}.{os_c}/{os_y:04d}-{os_m:02d} (0x{os_ver:08x})")
           print(f"Cmdline ({len(cmdline)} chars): {cmdline}")
+          if os_ver != 0x220001ac:
+              raise SystemExit(f"ERROR: Expected A17 boot header os_ver 0x220001ac (17.0.0/2026-12), got 0x{os_ver:08x}")
           if rsize > 34603008:
               raise SystemExit(f"ERROR: compressed ramdisk {rsize} exceeds tulip safe 33 MiB boot limit (34603008)")
           if len(cmdline) >= 512:
@@ -523,7 +529,7 @@ jobs:
             - **Working FBEv2 Decryption (Android 12–17):** Real QTI `qseecomd` + `keymaster@3.0` + `gatekeeper@1.0`, framework VINTF `manifest.xml` (eliminates splash hang), `prepdecrypt.sh` no-downgrade SPL guard, and Android 16/17 `vold` `Keystore2` snapshot + `fscrypt_reload_de_keys`
             - **A17 Kernel:** Bundled live `4.19.325-cip136-st20-SouthWest-NG-0.23.0`, trimmed to single `E7T` `tulip` DTB
             - **GSI & Dynamic Partitions:** `/system_image` & `/vendor_image` safely mapped to `/dev/block/mapper/*`, `TW_INCLUDE_FASTBOOTD := true` for resizing larger GSIs (`1.5–3.5 GB+`)
-            - **UI & Hardware:** Black (`#000000`) + Orange (`#ed6f02`), `Skylake159` avatar & `36px` Credits screen, visible Swipe-to-Unlock, `NVT-ts` wake fix, legacy battery `%`, `ffs.mtp` (`Xiaomi / Redmi Note 6 Pro`)
+            - **UI & Hardware:** Black (`#000000`) + Orange (`#ed6f02`), `Skylake159` avatar & `34px` Credits screen, visible Swipe-to-Unlock, `NVT-ts` wake fix, legacy battery `%`, `ffs.mtp` (`Xiaomi / Redmi Note 6 Pro`), `mq-deadline` 512 KB recovery I/O
             - **Partition Safety:** Safe `/cust` unmap/wipe + source-level protection on `modem`, `persist`, `efs` and bootloader partitions
             - **Checksums:** Included in `SHA256SUMS.txt`
 
@@ -533,6 +539,6 @@ jobs:
             - **Flash GSI:** Use **Install Image → System Image** if `.img` fits current logical `/system` (`~1.33 GB`), or **Menu → Reboot → Fastboot (`fastbootd`)** → `fastboot flash system gsi.img` for larger `1.5–3.5 GB+` GSIs.
 
             ---
-            **Support & Community:**
-            [Donate (`DonationAlerts`)](https://www.donationalerts.com/r/nexcorepc) · [GitHub Repo](https://github.com/Vektor010/OrangeFox-tulip-R12) · [Telegram (`@skylake159`)](https://t.me/skylake159) · [Channel (`@nexcorepc`)](https://t.me/nexcorepc)
+            **Community:**
+            [GitHub Repo](https://github.com/Vektor010/OrangeFox-tulip-R12) · [Telegram (`@nexcorepc`)](https://t.me/nexcorepc)
           files: ${{ github.workspace }}/artifacts/*

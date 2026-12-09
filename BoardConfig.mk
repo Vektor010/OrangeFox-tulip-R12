@@ -62,8 +62,9 @@ BOARD_MKBOOTIMG_ARGS += --base $(BOARD_KERNEL_BASE)
 BOARD_MKBOOTIMG_ARGS += --kernel_offset $(BOARD_KERNEL_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_TAGS_OFFSET)
+BOARD_MKBOOTIMG_ARGS += --os_version 17.0.0 --os_patch_level 2026-12
 
-BOARD_KERNEL_CMDLINE := console=ttyMSM0,115200n8 androidboot.console=ttyMSM0 earlycon=msm_serial_dm,0xc170000 androidboot.hardware=qcom user_debug=31 msm_rtb.filter=0x37 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 service_locator.enable=1 androidboot.configfs=true androidboot.usbcontroller=a800000.dwc3 androidboot.selinux=permissive androidboot.boot_devices=soc/c0c4000.sdhci androidboot.super_partition=system buildvariant=eng
+BOARD_KERNEL_CMDLINE := console=ttyMSM0,115200n8 androidboot.console=ttyMSM0 earlycon=msm_serial_dm,0xc170000 androidboot.hardware=qcom user_debug=31 msm_rtb.filter=0x37 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 service_locator.enable=1 androidboot.configfs=true androidboot.usbcontroller=a800000.dwc3 androidboot.selinux=permissive androidboot.boot_devices=soc/c0c4000.sdhci buildvariant=eng
 
 # Keep gzip ramdisk & AVB disabled for tulip bootloader/4.19 compatibility
 BOARD_RAMDISK_USE_LZ4 := false
@@ -152,11 +153,11 @@ TWRP_INCLUDE_LOGCAT := true
 TARGET_RECOVERY_DEVICE_MODULES += debuggerd
 TW_RECOVERY_ADDITIONAL_RELINK_BINARY_FILES += $(TARGET_OUT_EXECUTABLES)/debuggerd
 
-# Version & security patch alignment (matches stock vendor / A17 ROM safety)
+# Version & security patch alignment (17.0.0 / 2026-12-01 for A17 keyblobs + backward upgrade)
 PLATFORM_VERSION := 16.0.0
-PLATFORM_SECURITY_PATCH := 2026-11-01
+PLATFORM_SECURITY_PATCH := 2026-12-01
 VENDOR_SECURITY_PATCH := 2018-11-01
-BOOT_SECURITY_PATCH := 2026-11-01
+BOOT_SECURITY_PATCH := 2026-12-01
 
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
 

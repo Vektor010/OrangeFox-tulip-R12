@@ -213,25 +213,21 @@ def patch_maintainer_avatar_and_credits(build_dir: pathlib.Path) -> None:
         marker = "ORANGEFOX RECOVERY R12.0  [TULIP]"
         if marker not in orig:
             header = (
-                "========================================\n"
-                "   ORANGEFOX RECOVERY R12.0  [TULIP]\n"
-                "   Xiaomi Redmi Note 6 Pro (SDM636)\n"
-                "========================================\n\n"
-                "[ MAINTAINER & AUTHOR ]\n"
-                "  Maintainer  : Skylake159\n"
-                "  GitHub      : https://github.com/Vektor010\n"
-                "  Repository  : Vektor010/OrangeFox-tulip-R12\n\n"
-                "[ COMMUNITY & SUPPORT ]\n"
-                "  Telegram    : https://t.me/skylake159\n"
-                "  Channel     : https://t.me/nexcorepc\n"
-                "  Donate      :\n"
-                "  https://www.donationalerts.com/r/nexcorepc\n\n"
+                "======================================\n"
+                "  ORANGEFOX RECOVERY R12.0 [TULIP]\n"
+                "  Xiaomi Redmi Note 6 Pro (SDM636)\n"
+                "======================================\n\n"
+                "[ MAINTAINER & REPOSITORY ]\n"
+                "  Maintainer : Skylake159\n"
+                "  GitHub     : github.com/Vektor010\n"
+                "  Project    : OrangeFox-tulip-R12\n"
+                "  Channel    : t.me/nexcorepc\n\n"
                 "[ BUILD HIGHLIGHTS ]\n"
-                "  * Android 17 Kernel & Dynamic Partitions\n"
-                "  * FBEv2 Decryption (Android 12 to 17)\n"
-                "  * Fastbootd & Safe Dynamic GSI Flashing\n"
-                "  * Cust Protection (Pre-flash & Wipe Guard)\n\n"
-                "========================================\n\n"
+                "  * A17 Kernel 4.19.325 (E7T DTB)\n"
+                "  * FBEv2 Decryption (A17 + legacy)\n"
+                "  * Dynamic Partitions & fastbootd\n"
+                "  * Safe /cust, /modem & /persist\n\n"
+                "======================================\n\n"
             )
             credits_txt.write_text(header + orig, encoding="utf-8")
             print(f"Prepended Skylake159 maintainer info to {credits_txt}")
@@ -351,6 +347,17 @@ def patch_fbe_decryption_tulip(build_dir: pathlib.Path) -> None:
         raise RuntimeError(f"Missing {prep}")
     psrc = prep.read_text(encoding="utf-8")
     if "prepdecrypt.use_mapper" not in psrc:
+        old_boot_chk = '\tcheck_fastboot_boot\n'
+        new_boot_chk = (
+            '\tcheck_fastboot_boot\n\n'
+            '\t# Align Keymaster runtime props with recovery.img header (17.0.0 / 2026-12-01, 0x220001ac)\n'
+            '\tosver="17"\n'
+            '\tpatchlevel="2026-12-01"\n'
+            '\t$setprop_bin "ro.build.version.release" "$osver"\n'
+            '\tsed -i "s/ro.build.version.release=.*/ro.build.version.release=$osver/g" "/$DEFAULTPROP"\n'
+            '\t$setprop_bin "ro.build.version.security_patch" "$patchlevel"\n'
+            '\tsed -i "s/ro.build.version.security_patch=.*/ro.build.version.security_patch=$patchlevel/g" "/$DEFAULTPROP"\n'
+        )
         old_sys = '\t\tTEMPSYS=/s\n\t\tsyspath="/dev/block/bootdevice/by-name/system$suffix"'
         new_sys = (
             "\t\tTEMPSYS=/s\n"
@@ -394,18 +401,19 @@ def patch_fbe_decryption_tulip(build_dir: pathlib.Path) -> None:
             '\t\t\t\t\tfi\n'
             '\t\t\t\tfi'
         )
-        for a in (old_sys, old_ven, old_bug, old_osv, old_pl):
+        for a in (old_boot_chk, old_sys, old_ven, old_bug, old_osv, old_pl):
             if a not in psrc:
                 raise RuntimeError(f"Anchor not found in prepdecrypt.sh: {a!r}")
         psrc = (
-            psrc.replace(old_sys, new_sys, 1)
+            psrc.replace(old_boot_chk, new_boot_chk, 1)
+            .replace(old_sys, new_sys, 1)
             .replace(old_ven, new_ven, 1)
             .replace(old_bug, new_bug, 1)
             .replace(old_osv, new_osv, 1)
             .replace(old_pl, new_pl, 1)
         )
         prep.write_text(psrc, encoding="utf-8")
-        print("Patched device/qcom/twrp-common/.../prepdecrypt.sh (use_mapper + patchlevel guard)")
+        print("Patched device/qcom/twrp-common/.../prepdecrypt.sh (use_mapper + 17/2026-12-01 lock)")
 
     # 2. bootable/recovery/twrp.cpp (skip premature copySqliteDb before DE keys are reloaded)
     twrp_cpp = build_dir / "bootable/recovery/twrp.cpp"
