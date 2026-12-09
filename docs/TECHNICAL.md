@@ -38,16 +38,15 @@ Five chained failures in `fox_16.0` on `SDM636` had to be resolved for cold-boot
 
 1. **Broken `fox_12.1` crypto blobs replaced:** Older `tedomi2705` blobs linked nonexistent `/sbin/linker64` and `libclang_rt.ubsan_standalone-aarch64-android.so`, mismatched `libpuresoftkeymasterdevice.so`, and pointed to `/vendor/firmware_mnt/image/keymaster.mdt`. Replaced with byte-verified QTI `qseecomd`, `android.hardware.keymaster@3.0-service`, and `android.hardware.gatekeeper@1.0-service` binaries matching live `tulip` `/vendor`, standard `/system/bin/linker64`, and `/dev/binderfs`.
 2. **Boot timing race fixed:** Removed premature `start qseecomd/keymaster/gatekeeper` in `init.recovery.qcom.rc` so `init.recovery.qcom_decrypt.rc` triggers them after `prepdecrypt` sets `crypto.ready=1`.
-3. **Keymaster `-38` (`Configure failed`) on older ROM SPLs:** `BoardConfig.mk` sets `PLATFORM_SECURITY_PATCH := 2026-11-01`. When `InfinityX` `/system/build.prop` reported `2026-09-01`, `prepdecrypt.sh` downgraded `ro.build.version.security_patch`, triggering QSEE status `-38`. Patched `prepdecrypt.sh` in `ci/apply_ci_patches.py` with no-downgrade guards for `ro.build.version.security_patch` and OS version, plus `use_mapper` support (`/dev/block/mapper/*`).
+3. **Keymaster `-38` / `-62` Alignment Across Android 16 & 17:** Qualcomm `aboot` passes the loaded `recovery.img` header's `OS_VERSION` + `OS_PATCH_LEVEL` to QSEE TA, while Keymaster 3.0 rejects both mismatched `configure()` properties (`-38`) and newer-keyblob downgrades (`-62` -> `-38`). Starting in **Build 19**, `BoardConfig.mk` sets `--os_version 17.0.0 --os_patch_level 2026-12` (`0x220001ac`), `PLATFORM_SECURITY_PATCH := 2026-12-01`, and `ci/apply_ci_patches.py` locks `prepdecrypt.sh` to `17 / 2026-12-01` (with `use_mapper` `/dev/block/mapper/*`), matching live Android 17 `InfinityX 4.3` keyblobs cleanly.
 4. **Splash-screen freeze fixed via framework VINTF:** `fox_16.0` omitted `/system/etc/vintf/manifest.xml` (`android.hidl.manager@1.2::IServiceManager/default`), causing `hwservicemanager` to set `hwservicemanager.disabled=true` and stall crypto HALs. Bundling `manifest.xml` (`3,402` B) and `compatibility_matrix.xml` (`71,968` B) resolved this cleanly.
 5. **Android 16/17 `vold` Keystore2 DB + `33 MiB` Ramdisk Budget:** Integrated `KeystoreInfo::backupDatabase` (`sqlite3_backup` snapshot) and `fscrypt_reload_de_keys`, removed premature `copySqliteDb` in `twrp.cpp`, and audited ELF `.so` dependencies to prune 17 unreferenced vendor libraries (`6,951,488` B uncompressed saved, `0` missing symbols).
 
-**Verified Live Metrics (`Build 16` / `Build 17` on encrypted Android 16 `InfinityX 3.12`):**
-- `ro.orangefox.variant=F2FS-FBEv2`, `twrp.decrypt.done=true`, `twrp.all.users.decrypted=true`, `crypto.ready=1`, `hwservicemanager.ready=true`
-- Active processes: `hwservicemanager`, `keystore2`, `qseecomd`, `android.hardware.keymaster@3.0-service`, `android.hardware.gatekeeper@1.0-service`
-- `0` `^E:` lines in `/tmp/recovery.log`; `/data/media/0` and `/sdcard/Fox` readable and writable; `sys.usb.config=mtp,adb`.
-- **Password lock:** Verified interactively on Build 17 (Recovery prompted for password, unlocked `/data`, and exposed user directories).
-- **Untested:** Encrypted Android 17 (`SDK 37`) and Android 12–15 ROMs.
+**Verified Live Metrics (`Build 17` on Android 16 `InfinityX 3.12` & `Build 19` on Android 17 `InfinityX 4.3`):**
+- `Build 19` (`Android 17`, no screen lock): `ro.build.version.release=17`, `ro.build.version.security_patch=2026-12-01`, `twrp.decrypt.done=true`, `twrp.all.users.decrypted=true`, `keystore.crash_count=0`, `init.svc.keymaster-3-0=running`, readable `/sdcard` & `/sdcard/Fox`, `mmcblk0` scheduler `[mq-deadline]` (`read_ahead_kb=512`, `iostats=0`).
+- `Build 17` (`Android 16`, no lock + password lock): `ro.orangefox.variant=F2FS-FBEv2`, interactive password prompt verified, `0` `^E:` lines in `/tmp/recovery.log`, `sys.usb.config=mtp,adb`.
+- **Untested:** Android 17 PIN/password screen lock on Build 19, and encrypted Android 12–15/16 ROMs specifically on Build 19's `17.0.0 / 2026-12-01` header.
+- **Credits (`FBEv2` & Kernel Upstream):** Special thanks to [`xyz-sundram`](https://github.com/xyz-sundram) ([`sundrams-playground`](https://github.com/sundrams-playground)) for sharing the `bouquet` trees, `FBEv2` / `Keystore2` decryption patches, and the `SouthWest-NG 4.19.325` kernel (`pix106` base).
 
 ---
 
@@ -90,4 +89,4 @@ Five chained failures in `fox_16.0` on `SDM636` had to be resolved for cold-boot
   - `TWPartition::Wipe` calls `PartitionManager.Unmap_Super_Devices()` safely before formatting `/cust`.
 - **GitHub Actions CI (`.github/workflows/build_ofox.yml`):**
   - Persistent `ccache` (`-M 6G`, `compression=true`, `CCACHE_COMPILERCHECK=content`) and `GOCACHE` with rolling `github.run_id` primary keys, `restore-keys` fallbacks, and safe cache pruning within `10 GiB`.
-  - `ci/apply_ci_patches.py` applies Black (`#000000`) + Orange (`#ed6f02`) theme, visible lockscreen swipe (`real_gestures_enable=0`), circular `maintainer.png` avatar, `credits.txt`, `credits_font` (`36px` `credits_box` queued for next build), and `prepdecrypt` / `vold` patches.
+  - `ci/apply_ci_patches.py` applies Black (`#000000`) + Orange (`#ed6f02`) theme, visible lockscreen swipe (`real_gestures_enable=0`), circular `maintainer.png` avatar, compact `credits.txt`, `credits_font` (`34px` `credits_box`), and `prepdecrypt` / `vold` patches.

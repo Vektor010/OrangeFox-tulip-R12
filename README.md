@@ -7,14 +7,14 @@
 
 # 🦊 OrangeFox R12.0 · Redmi Note 6 Pro (`tulip`)
 
-**Beginner-Friendly Touchscreen Recovery · Working FBEv2 Decryption (Android 16 Verified) · Android 17 Kernel & GSI Ready**
+**Beginner-Friendly Touchscreen Recovery · FBEv2 Decryption (Android 16 & 17 Verified) · Dynamic Partitions & GSI Ready**
 
 <a id="language-switch"></a>
 
 [![English](https://img.shields.io/badge/Language-English-0F766E.svg?style=flat-square)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-6D28D9.svg?style=flat-square)](README.ru.md)
 
-[![FBEv2](https://img.shields.io/badge/FBEv2_Decryption-VERIFIED_(Android_16)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#encryption-fix)
+[![FBEv2](https://img.shields.io/badge/FBEv2_Decryption-VERIFIED_(A16_%26_A17)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#encryption-fix)
 [![Release](https://img.shields.io/badge/Unofficial_Release-R12.0--A17-0F766E?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
 [![Device](https://img.shields.io/badge/Device-Redmi_Note_6_Pro_(tulip)-D97706?style=flat-square&logo=xiaomi&logoColor=FFFFFF)](#compatibility)
 
@@ -70,8 +70,8 @@ Think of custom recovery as a safe mini-system that runs separately from Android
 
 | Feature | What It Means for You |
 | :--- | :--- |
-| **Working FBEv2 Decryption** | Automatically unlocks internal storage on encrypted Android 16 (`InfinityX 3.12`) with or without a password — no scrambled folder names, and settings stay saved |
-| **Android 17 Kernel (`4.19.325`)** | Smooth display, working touchscreen & wake (`NVT-ts`), accurate battery percentage, and working USB file transfer (`MTP`) |
+| **Working FBEv2 Decryption** | Automatically unlocks internal storage on encrypted **Android 17** (screen-lock-free verified on Build 19) and **Android 16** (with or without password on Build 17) |
+| **Android 17 Kernel (`4.19.325`)** | Smooth display, working touchscreen & wake (`NVT-ts`), accurate battery percentage, USB `MTP`, and `mq-deadline` (`512 KB`) eMMC I/O tuning |
 | **Dynamic Partitions + `fastbootd`** | Safe flashing targets for dynamic ROMs and built-in `fastbootd` mode for resizing large GSIs |
 | **Partition Safety Locks** | Critical `Persist`, `Modem`, `EFS`, and bootloader partitions are protected against accidental wiping while keeping Backup enabled |
 | **Beginner-Friendly UI** | Clean Dark + Orange theme, classic Swipe-to-Unlock bar enabled by default, and custom `Skylake159` About page |
@@ -95,10 +95,11 @@ On older recoveries, booting into recovery on an encrypted Android ROM meant you
 
 | Scenario | Status | Details |
 | :--- | :--- | :--- |
-| **Android 16 (`InfinityX 3.12`), no screen lock** | 🟢 **VERIFIED** | Tested on live `tulip` hardware at cold boot (`twrp.decrypt.done=true`, `/data/media/0` unlocked, `0` errors in `recovery.log`) |
+| **Android 16 (`InfinityX 3.12`), no screen lock** | 🟢 **VERIFIED** | Tested on Build 16/17 hardware cold boot (`twrp.decrypt.done=true`, `/data/media/0` unlocked, `0` errors in `recovery.log`) |
 | **Android 16 (`InfinityX 3.12`), password screen lock** | 🟢 **VERIFIED** | Tested on Build 17: prompts for password, unlocks `/data`, and exposes all storage folders cleanly |
-| **Android 17 (`SDK 37` ROMs)** | ⚪ **NOT TESTED YET** | Not yet live-tested on an Android 17 `SDK 37` build (`4.19.325` kernel boots cleanly) |
-| **Encrypted Android 12–15 ROMs** | ⚪ **NOT TESTED YET** | Uses the same `FBEv2` crypto stack and no-downgrade SPL guard, awaiting user reports on A12–A15 |
+| **Android 17 (`InfinityX 4.3`, `SDK 37`), no screen lock** | 🟢 **VERIFIED** | Tested on **Build 19** cold boot (`17.0.0 / 2026-12-01` Keymaster alignment, `twrp.decrypt.done=true`, readable `/sdcard` & `/sdcard/Fox`) |
+| **Android 17 (`SDK 37`), PIN/password lock** | ⚪ **NOT TESTED YET** | No-lock Android 17 decryption is verified on Build 19; PIN/password prompt on Android 17 awaits live testing |
+| **Encrypted Android 12–15 ROMs** | ⚪ **NOT TESTED YET** | Build 19 `17.0.0 / 2026-12-01` header & `prepdecrypt` lock satisfies Keymaster upward compatibility in design, awaiting user reports on A12–A15 |
 
 <details>
 <summary>What to do if internal storage still looks encrypted?</summary>
@@ -347,11 +348,15 @@ Your `bouquet` ROM ZIP carries `whyred`'s `cust` header size instead of `tulip`'
 <a id="changelog"></a>
 ## 📝 Changelog
 
-- **Build 17 (`R12.0-A17` · `F2FS-FBEv2`):**
-  - Verified `FBEv2` decryption on **Android 16 (`InfinityX 3.12`)** both without a screen lock and with a password screen lock (`QTI` blobs + framework VINTF `manifest.xml` + `prepdecrypt` no-downgrade SPL guard + `vold` `Keystore2` snapshot & `fscrypt_reload_de_keys`). *(Android 12–15 & Android 17 remain untested.)*
+- **Build 19 (`R12.0-A17` · `F2FS-FBEv2` · Current):**
+  - Aligned `recovery.img` boot header (`17.0.0 / 2026-12`, `0x220001ac`), `PLATFORM_SECURITY_PATCH := 2026-12-01`, `BOOT_SECURITY_PATCH := 2026-12-01`, and `prepdecrypt.sh` (`17` / `2026-12-01` lock) — eliminated the TrustZone `-38` splash hang on Android 17 and verified cold-boot screen-lock-free `FBEv2` decryption on **Android 17 (`InfinityX 4.3`, `SDK 37`)**.
+  - Enabled `mq-deadline` eMMC scheduler, `read_ahead_kb=512`, and `iostats=0` in `init.recovery.qcom.rc`, removed duplicate `androidboot.super_partition=system` from `BOARD_KERNEL_CMDLINE`, and accelerated CI manifest sync (`repo sync -j16`).
+  - Reduced `credits_font` to `34px` and tightened `credits.txt` line widths for clean `1080x2280` rendering.
+- **Build 17 (`F2FS-FBEv2`):**
+  - Verified `FBEv2` decryption on **Android 16 (`InfinityX 3.12`)** both without a screen lock and with a password screen lock (`QTI` blobs + framework VINTF `manifest.xml` + `prepdecrypt` SPL guard + `vold` `Keystore2` snapshot & `fscrypt_reload_de_keys`).
   - Pruned 17 unused vendor libraries so compressed ramdisk fits within `tulip`'s `33 MiB` limit.
   - Mapped `/system_image` and `/vendor_image` cleanly to `/dev/block/mapper/*` in `twrp.flags`.
-  - Bundled live `4.19.325-cip136-st20-SouthWest-NG-0.23.0` kernel (`E7T` single DTB), `NVT-ts` wake fix, legacy battery `%`, `ffs.mtp` (`Xiaomi / Redmi Note 6 Pro`), visible Swipe-to-Unlock, `/cust` safe unmap, critical partition locks, and `36px` `credits_box` About screen.
+  - Bundled live `4.19.325-cip136-st20-SouthWest-NG-0.23.0` kernel (`E7T` single DTB), `NVT-ts` wake fix, legacy battery `%`, `ffs.mtp` (`Xiaomi / Redmi Note 6 Pro`), visible Swipe-to-Unlock, `/cust` safe unmap, critical partition locks, and `credits_box` About screen.
 
 ---
 
@@ -371,8 +376,9 @@ The easiest way to build your own image without local Linux setup is **GitHub Ac
 ## 👥 Credits
 
 - **Maintainer (`OF_MAINTAINER`):** **`Skylake159`** ([`Vektor010`](https://github.com/Vektor010))
+- **Special Thanks (`FBEv2` & Android 17 Encryption):** **[`xyz-sundram`](https://github.com/xyz-sundram)** ([`sundrams-playground`](https://github.com/sundrams-playground)) — for generously sharing his `bouquet` trees, Android 17 `FBEv2` / `Keystore2` decryption patches (`ofox-bouquet`), and the [`SouthWest-NG 4.19.325`](https://github.com/sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng) kernel that made decryption work across Android 16 & 17.
 - **Support the Project:** **[`donationalerts.com/r/nexcorepc`](https://www.donationalerts.com/r/nexcorepc)**
-- **Upstream Projects:** **OrangeFox Recovery Team** (`fox_16.0`), **TeamWin Recovery Project (`TWRP`)**, and **SouthWest-NG** Android 17 kernel maintainers.
+- **Upstream Projects:** **OrangeFox Recovery Team** (`fox_16.0`), **TeamWin Recovery Project (`TWRP`)**, and **[`pix106`](https://github.com/pix106)** (`SouthWest-NG 0.23.0` kernel base).
 
 ---
 

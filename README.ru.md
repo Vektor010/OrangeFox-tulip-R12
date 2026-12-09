@@ -7,14 +7,14 @@
 
 # 🦊 OrangeFox R12.0 · Redmi Note 6 Pro (`tulip`)
 
-**Понятный сенсорный Recovery для новичков · Рабочее дешифрование FBEv2 (проверено на Android 16) · Ядро Android 17 и GSI**
+**Понятный сенсорный Recovery для новичков · Дешифрование FBEv2 (проверено на Android 16 и 17) · Ядро Android 17 и GSI**
 
 <a id="language-switch"></a>
 
 [![English](https://img.shields.io/badge/Language-English-0F766E.svg?style=flat-square)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-6D28D9.svg?style=flat-square)](README.ru.md)
 
-[![FBEv2](https://img.shields.io/badge/FBEv2_Дешифрование-ПРОВЕРЕНО_(Android_16)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#encryption-fix)
+[![FBEv2](https://img.shields.io/badge/FBEv2_Дешифрование-ПРОВЕРЕНО_(A16_%26_A17)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#encryption-fix)
 [![Release](https://img.shields.io/badge/Unofficial_Release-R12.0--A17-0F766E?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
 [![Device](https://img.shields.io/badge/Устройство-Redmi_Note_6_Pro_(tulip)-D97706?style=flat-square&logo=xiaomi&logoColor=FFFFFF)](#compatibility)
 
@@ -70,8 +70,8 @@
 
 | Возможность | Что это даёт пользователю |
 | :--- | :--- |
-| **Рабочее дешифрование FBEv2** | Память на зашифрованном Android 16 (`InfinityX 3.12`) расшифровывается как без пароля, так и с паролем — без кракозябр, а настройки сохраняются |
-| **Ядро Android 17 (`4.19.325`)** | Плавный экран, рабочий тачскрин (`NVT-ts`), точный процент батареи и передача файлов по USB (`MTP`) |
+| **Рабочее дешифрование FBEv2** | Автоматически открывает внутреннюю память на зашифрованных **Android 17** (без блокировки экрана проверено на Build 19) и **Android 16** (с паролем и без на Build 17) |
+| **Ядро Android 17 (`4.19.325`)** | Плавный экран, рабочий тачскрин (`NVT-ts`), точный процент батареи, передача файлов по USB (`MTP`) и ускоренный ввод/вывод eMMC (`mq-deadline`, `512 КБ`) |
 | **Динамика + `fastbootd`** | Безопасные пути для прошивки динамических разделов и встроенный режим `fastbootd` для больших GSI |
 | **Защита от кирпича** | Важнейшие разделы `Persist`, `Modem`, `EFS` и загрузчик заблокированы от случайной очистки (при этом `Backup` работает) |
 | **Удобный интерфейс** | Чёрно-оранжевая тема, видимый ползунок разблокировки свайпом и оформленная страница автора `Skylake159` |
@@ -95,10 +95,11 @@
 
 | Сценарий | Статус | Подробности |
 | :--- | :--- | :--- |
-| **Android 16 (`InfinityX 3.12`), без блокировки экрана** | 🟢 **ПРОВЕРЕНО** | Проверено на реальном `tulip` при холодном старте (`twrp.decrypt.done=true`, `/data/media/0` открыт, `0` ошибок в `recovery.log`) |
+| **Android 16 (`InfinityX 3.12`), без блокировки экрана** | 🟢 **ПРОВЕРЕНО** | Проверено на `Build 16/17` при холодном старте (`twrp.decrypt.done=true`, `/data/media/0` открыт, `0` ошибок в `recovery.log`) |
 | **Android 16 (`InfinityX 3.12`), с паролем экрана** | 🟢 **ПРОВЕРЕНО** | Проверено на `Build 17`: Recovery запрашивает пароль, расшифровывает `/data` и открывает все папки |
-| **Android 17 (прошивки `SDK 37`)** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Вживую на `SDK 37` ещё не тестировалось (ядро `4.19.325` само по себе работает) |
-| **Зашифрованные ROM Android 12–15** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Используется та же криптобаза и защита SPL от понижения, ждём живых отчётов на A12–A15 |
+| **Android 17 (`InfinityX 4.3`, `SDK 37`), без блокировки экрана** | 🟢 **ПРОВЕРЕНО** | Проверено на **`Build 19`** при холодном старте (выравнивание Keymaster `17.0.0 / 2026-12-01`, `twrp.decrypt.done=true`, открытые `/sdcard` и `/sdcard/Fox`) |
+| **Android 17 (`SDK 37`), с PIN / паролем экрана** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Без пароля Android 17 проверен на `Build 19`; проверка ввода PIN/пароля на Android 17 ожидает живого теста |
+| **Зашифрованные ROM Android 12–15** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Заголовок `17.0.0 / 2026-12-01` и фиксация `prepdecrypt` теоретически совместимы с более старыми ключами снизу вверх, ждём живых отчётов на A12–A15 |
 
 <details>
 <summary>Что делать, если вместо папок всё равно видны случайные символы?</summary>
@@ -345,11 +346,15 @@ fastboot flash system gsi_system.img
 <a id="changelog"></a>
 ## 📝 Список изменений (Changelog)
 
-- **Build 17 (`R12.0-A17` · `F2FS-FBEv2`):**
-  - Подтверждено дешифрование `FBEv2` на **Android 16 (`InfinityX 3.12`)** как без блокировки экрана, так и с паролем (QTI криптослужбы, системный VINTF `manifest.xml`, защита от понижения патча безопасности в `prepdecrypt`, снимок `Keystore2` и `fscrypt_reload_de_keys`). *(Android 12–15 и Android 17 пока не тестировались.)*
+- **Build 19 (`R12.0-A17` · `F2FS-FBEv2` · Актуальная):**
+  - Выровнены заголовок `recovery.img` (`17.0.0 / 2026-12`, `0x220001ac`), `PLATFORM_SECURITY_PATCH := 2026-12-01`, `BOOT_SECURITY_PATCH := 2026-12-01` и фиксация `prepdecrypt.sh` (`17` / `2026-12-01`) — устранено зависание заставки `-38` на Android 17 и подтверждена холодная расшифровка `FBEv2` без блокировки экрана на **Android 17 (`InfinityX 4.3`, `SDK 37`)**.
+  - В `init.recovery.qcom.rc` включён планировщик `mq-deadline`, `read_ahead_kb=512` и `iostats=0` для eMMC, убран дубль `androidboot.super_partition=system` в cmdline, ускорена синхронизация CI (`repo sync -j16`).
+  - Шрифт `credits_font` уменьшен до `34px`, а текст `credits.txt` сделан компактнее для экранов `1080x2280`.
+- **Build 17 (`F2FS-FBEv2`):**
+  - Подтверждено дешифрование `FBEv2` на **Android 16 (`InfinityX 3.12`)** как без блокировки экрана, так и с паролем (QTI криптослужбы, системный VINTF `manifest.xml`, защита SPL в `prepdecrypt`, снимок `Keystore2` и `fscrypt_reload_de_keys`).
   - Удалены 17 лишних библиотек, чтобы ramdisk помещался в лимит `tulip` (`33 MiB`).
   - Исправлены пути `/system_image` и `/vendor_image` на `/dev/block/mapper/*` в `twrp.flags`.
-  - Встроено живое ядро `4.19.325-cip136-st20-SouthWest-NG-0.23.0` (единственный DTB `E7T`), фикс пробуждения `NVT-ts`, процента заряда батареи, `ffs.mtp` (`Xiaomi / Redmi Note 6 Pro`), видимый слайдер свайпа, защита критических разделов и шрифт `36px` на экране «Подробнее».
+  - Встроено живое ядро `4.19.325-cip136-st20-SouthWest-NG-0.23.0` (единственный DTB `E7T`), фикс пробуждения `NVT-ts`, процента заряда батареи, `ffs.mtp` (`Xiaomi / Redmi Note 6 Pro`), видимый слайдер свайпа, защита критических разделов и стиль `credits_box` экрана «Подробнее».
 
 ---
 
@@ -369,8 +374,9 @@ fastboot flash system gsi_system.img
 ## 👥 Авторы и благодарности
 
 - **Сопровождающий сборки (`OF_MAINTAINER`):** **`Skylake159`** ([`Vektor010`](https://github.com/Vektor010))
+- **Особая благодарность (файлы шифрования `FBEv2` и ядро Android 17):** **[`xyz-sundram`](https://github.com/xyz-sundram)** ([`sundrams-playground`](https://github.com/sundrams-playground)) — за предоставленную базу деревьев `bouquet`, исходные патчи дешифрования `FBEv2` / `Keystore2` (`ofox-bouquet`) и ядро [`SouthWest-NG 4.19.325`](https://github.com/sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng), благодаря которым заработало дешифрование на Android 16 и 17.
 - **Поддержать проект:** **[`donationalerts.com/r/nexcorepc`](https://www.donationalerts.com/r/nexcorepc)**
-- **Исходные проекты:** команда **OrangeFox Recovery** (`fox_16.0`), **TeamWin Recovery Project (`TWRP`)** и мейнтейнеры ядра Android 17 **SouthWest-NG**.
+- **Исходные проекты:** команда **OrangeFox Recovery** (`fox_16.0`), **TeamWin Recovery Project (`TWRP`)** и **[`pix106`](https://github.com/pix106)** (база ядра `SouthWest-NG 0.23.0`).
 
 ---
 
