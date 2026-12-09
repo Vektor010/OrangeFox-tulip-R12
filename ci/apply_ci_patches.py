@@ -244,7 +244,7 @@ def patch_maintainer_avatar_and_credits(build_dir: pathlib.Path) -> None:
     if images_xml.is_file() and styles_xml.is_file() and settings_xml.is_file():
         img_src = images_xml.read_text(encoding="utf-8")
         fixed_tag = '<font name="fixed" filename="FiraCode-Regular.ttf" size="29"/>'
-        credits_font_tag = '<font name="credits_font" filename="FiraCode-Regular.ttf" size="36"/>'
+        credits_font_tag = '<font name="credits_font" filename="FiraCode-Regular.ttf" size="34"/>'
         if credits_font_tag not in img_src:
             if fixed_tag not in img_src:
                 raise RuntimeError(f"Expected fixed font definition not found in {images_xml}")
@@ -252,7 +252,7 @@ def patch_maintainer_avatar_and_credits(build_dir: pathlib.Path) -> None:
                 img_src.replace(fixed_tag, f"{fixed_tag}\n\t\t{credits_font_tag}", 1),
                 encoding="utf-8",
             )
-            print(f"Added credits_font (size=36) to {images_xml}")
+            print(f"Added credits_font (size=34) to {images_xml}")
 
         sty_src = styles_xml.read_text(encoding="utf-8")
         textbox_block = (
@@ -372,8 +372,8 @@ def patch_fbe_decryption_tulip(build_dir: pathlib.Path) -> None:
             '\t\t\t\tlog_print 2 "Current OS Version: $osver"\n'
             '\t\t\t\tosver_cur="$osver"\n'
             '\t\t\t\tosver=$(grep -i -m 1 \'ro.build.version.release=\' "$TEMPSYS/$BUILDPROP"  | cut -f2 -d\'=\' -s)\n'
-            '\t\t\t\tif [ -n "$osver" ] && [ -n "$osver_cur" ] && [ "${osver%%.*}" -lt "${osver_cur%%.*}" ] 2>/dev/null; then\n'
-            '\t\t\t\t\tlog_print 2 "Keeping higher recovery OS Version ($osver_cur > $osver) for Keymaster compatibility."\n'
+            '\t\t\t\tif [ -n "$osver" ] && [ -n "$osver_cur" ] && [ "${osver%%.*}" -ne "${osver_cur%%.*}" ] 2>/dev/null; then\n'
+            '\t\t\t\t\tlog_print 2 "Keeping recovery OS Version ($osver_cur != $osver) to match recovery header for Keymaster compatibility."\n'
             '\t\t\t\t\tosver="$osver_cur"\n'
             '\t\t\t\tfi'
         )
@@ -388,8 +388,8 @@ def patch_fbe_decryption_tulip(build_dir: pathlib.Path) -> None:
             '\t\t\t\tif [ -n "$patchlevel" ] && [ -n "$patchlevel_cur" ]; then\n'
             '\t\t\t\t\tpl_rom_num=$(echo "$patchlevel" | sed \'s/-//g\')\n'
             '\t\t\t\t\tpl_cur_num=$(echo "$patchlevel_cur" | sed \'s/-//g\')\n'
-            '\t\t\t\t\tif [ "$pl_rom_num" -lt "$pl_cur_num" ] 2>/dev/null; then\n'
-            '\t\t\t\t\t\tlog_print 2 "Keeping higher recovery Security Patch Level ($patchlevel_cur > $patchlevel) for Keymaster compatibility."\n'
+            '\t\t\t\t\tif [ "$pl_rom_num" -ne "$pl_cur_num" ] 2>/dev/null; then\n'
+            '\t\t\t\t\t\tlog_print 2 "Keeping recovery Security Patch Level ($patchlevel_cur != $patchlevel) to match recovery header for Keymaster compatibility."\n'
             '\t\t\t\t\t\tpatchlevel="$patchlevel_cur"\n'
             '\t\t\t\t\tfi\n'
             '\t\t\t\tfi'
