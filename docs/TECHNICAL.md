@@ -42,17 +42,18 @@ Five chained failures in `fox_16.0` on `SDM636` had to be resolved for cold-boot
 4. **Splash-screen freeze fixed via framework VINTF:** `fox_16.0` omitted `/system/etc/vintf/manifest.xml` (`android.hidl.manager@1.2::IServiceManager/default`), causing `hwservicemanager` to set `hwservicemanager.disabled=true` and stall crypto HALs. Bundling `manifest.xml` (`3,402` B) and `compatibility_matrix.xml` (`71,968` B) resolved this cleanly.
 5. **Android 16/17 `vold` Keystore2 DB + `33 MiB` Ramdisk Budget:** Integrated `KeystoreInfo::backupDatabase` (`sqlite3_backup` snapshot) and `fscrypt_reload_de_keys`, removed premature `copySqliteDb` in `twrp.cpp`, and audited ELF `.so` dependencies to prune 17 unreferenced vendor libraries (`6,951,488` B uncompressed saved, `0` missing symbols).
 
-**Verified Live Metrics (`Build 16` cold boot on encrypted A17 `InfinityX`):**
+**Verified Live Metrics (`Build 16` / `Build 17` on encrypted Android 16 `InfinityX 3.12`):**
 - `ro.orangefox.variant=F2FS-FBEv2`, `twrp.decrypt.done=true`, `twrp.all.users.decrypted=true`, `crypto.ready=1`, `hwservicemanager.ready=true`
 - Active processes: `hwservicemanager`, `keystore2`, `qseecomd`, `android.hardware.keymaster@3.0-service`, `android.hardware.gatekeeper@1.0-service`
 - `0` `^E:` lines in `/tmp/recovery.log`; `/data/media/0` and `/sdcard/Fox` readable and writable; `sys.usb.config=mtp,adb`.
-- **Untested:** Screen-lock PIN/pattern/password unlock and encrypted Android 12–16 ROMs.
+- **Password lock:** Verified interactively on Build 17 (Recovery prompted for password, unlocked `/data`, and exposed user directories).
+- **Untested:** Encrypted Android 17 (`SDK 37`) and Android 12–15 ROMs.
 
 ---
 
 ## 3. Retrofit Dynamic Partitions, `lptools` & `fastbootd` Audit
 
-### Hardware Layout Example (`6357460b`, `InfinityX` A17, 64 GB)
+### Hardware Layout Example (`6357460b`, `InfinityX 3.12` Android 16, 64 GB)
 
 *(Exact logical allocations depend on the currently installed ROM and storage variant; not universal.)*
 

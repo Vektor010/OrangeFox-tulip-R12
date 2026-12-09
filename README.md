@@ -2,19 +2,19 @@
 <div align="center">
 
 <a href="https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17">
-  <img src="assets/branding/hero_orangefox_r12.jpg" width="820" alt="OrangeFox R12.0 · Xiaomi Redmi Note 6 Pro (tulip) · FBEv2 Decryption Verified"/>
+  <img src="assets/branding/hero_orangefox_r12.jpg" width="820" alt="OrangeFox R12.0 · Xiaomi Redmi Note 6 Pro (tulip) · FBEv2 Decryption"/>
 </a>
 
 # 🦊 OrangeFox R12.0 · Redmi Note 6 Pro (`tulip`)
 
-**Beginner-Friendly Touchscreen Recovery · Working FBEv2 Decryption (Android 17 Verified) · Dynamic Partitions & GSI Ready**
+**Beginner-Friendly Touchscreen Recovery · Working FBEv2 Decryption (Android 16 Verified) · Android 17 Kernel & GSI Ready**
 
 <a id="language-switch"></a>
 
 [![English](https://img.shields.io/badge/Language-English-0F766E.svg?style=flat-square)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-6D28D9.svg?style=flat-square)](README.ru.md)
 
-[![FBEv2](https://img.shields.io/badge/FBEv2_Decryption-VERIFIED_(Android_17)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#encryption-fix)
+[![FBEv2](https://img.shields.io/badge/FBEv2_Decryption-VERIFIED_(Android_16)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#encryption-fix)
 [![Release](https://img.shields.io/badge/Unofficial_Release-R12.0--A17-0F766E?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
 [![Device](https://img.shields.io/badge/Device-Redmi_Note_6_Pro_(tulip)-D97706?style=flat-square&logo=xiaomi&logoColor=FFFFFF)](#compatibility)
 
@@ -70,7 +70,7 @@ Think of custom recovery as a safe mini-system that runs separately from Android
 
 | Feature | What It Means for You |
 | :--- | :--- |
-| **Working FBEv2 Decryption** | Automatically unlocks internal storage on encrypted Android 17 ROMs — no scrambled folder names, and OrangeFox settings stay saved |
+| **Working FBEv2 Decryption** | Automatically unlocks internal storage on encrypted Android 16 (`InfinityX 3.12`) with or without a password — no scrambled folder names, and settings stay saved |
 | **Android 17 Kernel (`4.19.325`)** | Smooth display, working touchscreen & wake (`NVT-ts`), accurate battery percentage, and working USB file transfer (`MTP`) |
 | **Dynamic Partitions + `fastbootd`** | Safe flashing targets for dynamic ROMs and built-in `fastbootd` mode for resizing large GSIs |
 | **Partition Safety Locks** | Critical `Persist`, `Modem`, `EFS`, and bootloader partitions are protected against accidental wiping while keeping Backup enabled |
@@ -95,9 +95,10 @@ On older recoveries, booting into recovery on an encrypted Android ROM meant you
 
 | Scenario | Status | Details |
 | :--- | :--- | :--- |
-| **Android 17 (`InfinityX`) default encryption** | 🟢 **VERIFIED** | Tested on live `tulip` hardware at cold boot (`twrp.decrypt.done=true`, `/data/media/0` unlocked, `0` errors in `recovery.log`) |
-| **PIN / Pattern / Password screen lock** | ⚪ **NOT TESTED YET** | Screen-lock decryption patches (`Keystore2` snapshot & key reload) are included in the build, pending live user confirmation |
-| **Encrypted Android 12–16 ROMs** | ⚪ **NOT TESTED YET** | Uses the same `FBEv2` crypto stack and patch-level guard, awaiting user reports on A12–A16 |
+| **Android 16 (`InfinityX 3.12`), no screen lock** | 🟢 **VERIFIED** | Tested on live `tulip` hardware at cold boot (`twrp.decrypt.done=true`, `/data/media/0` unlocked, `0` errors in `recovery.log`) |
+| **Android 16 (`InfinityX 3.12`), password screen lock** | 🟢 **VERIFIED** | Tested on Build 17: prompts for password, unlocks `/data`, and exposes all storage folders cleanly |
+| **Android 17 (`SDK 37` ROMs)** | ⚪ **NOT TESTED YET** | Not yet live-tested on an Android 17 `SDK 37` build (`4.19.325` kernel boots cleanly) |
+| **Encrypted Android 12–15 ROMs** | ⚪ **NOT TESTED YET** | Uses the same `FBEv2` crypto stack and no-downgrade SPL guard, awaiting user reports on A12–A15 |
 
 <details>
 <summary>What to do if internal storage still looks encrypted?</summary>
@@ -128,6 +129,10 @@ On older recoveries, booting into recovery on an encrypted Android ROM meant you
 
 <a id="installation"></a>
 ## ⚙️ Installation Guide
+
+> [!TIP]
+> **New to flashing `tulip`?** Our companion repository **[`Vektor010/bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix)** has beginner walkthroughs for everything around this recovery:
+> [Getting Started](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/docs/en/GETTING_STARTED.md) · [Windows USB Drivers](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/drivers/README.md) · [Fastboot Cheat Sheet](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/docs/en/FASTBOOT_CHEAT_SHEET.md) · [Partitions Explained (`super`/`cust`)](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/docs/en/PARTITIONS_EXPLAINED.md) · [IMEI/Persist Backup](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/docs/en/BACKUP_AND_RESTORE.md) · [GSI Beginner Guide](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/docs/en/GSI_INSTALLATION.md)
 
 ### 1. First-Time Install via PC (Fastboot)
 
@@ -196,10 +201,12 @@ fastboot flash recovery recovery.img
 <a id="gsi-guide"></a>
 ## 🚀 GSI Installation Guide
 
+> 📖 *Want an even simpler step-by-step GSI walkthrough with driver screenshots/tips and partition visuals? See the [Beginner GSI Guide in `bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/docs/en/GSI_INSTALLATION.md).*
+
 ### Why Does `system` Partition Size Change?
 
 `tulip` uses **dynamic partitions** (`qti_dynamic_partitions` pooled across `system`, `vendor`, and `cust`). Your **currently installed ROM** decides how big logical `system` is:
-- For example, on one tested `InfinityX` A17 install (`64 GB`), logical `system` was **`~1.33 GiB`**, while **`~2.28 GiB`** remained unallocated free space in the dynamic pool. *(These numbers vary by ROM and device storage — do not assume they are fixed!)*
+- For example, on one tested `InfinityX 3.12` (Android 16, `64 GB`) install, logical `system` was **`~1.33 GiB`**, while **`~2.28 GiB`** remained unallocated free space in the dynamic pool. *(These numbers vary by ROM and device storage — do not assume they are fixed!)*
 - **`Install Image` inside OrangeFox** writes directly into the existing `system` size (`<= current size`), whereas **`fastbootd`** can dynamically expand `system` into the free pool for larger GSIs.
 
 ### Which Method Should You Choose?
@@ -340,12 +347,11 @@ Your `bouquet` ROM ZIP carries `whyred`'s `cust` header size instead of `tulip`'
 <a id="changelog"></a>
 ## 📝 Changelog
 
-- **Latest (`R12.0-A17` · `F2FS-FBEv2`):**
-  - Fixed Android 17 `FBEv2` auto-decryption on cold boot (`QTI` blobs + framework VINTF `manifest.xml` + `prepdecrypt` no-downgrade SPL guard + `vold` `Keystore2` snapshot & `fscrypt_reload_de_keys`).
-  - Pruned unused libraries so compressed ramdisk fits within `tulip`'s `33 MiB` limit.
+- **Build 17 (`R12.0-A17` · `F2FS-FBEv2`):**
+  - Verified `FBEv2` decryption on **Android 16 (`InfinityX 3.12`)** both without a screen lock and with a password screen lock (`QTI` blobs + framework VINTF `manifest.xml` + `prepdecrypt` no-downgrade SPL guard + `vold` `Keystore2` snapshot & `fscrypt_reload_de_keys`). *(Android 12–15 & Android 17 remain untested.)*
+  - Pruned 17 unused vendor libraries so compressed ramdisk fits within `tulip`'s `33 MiB` limit.
   - Mapped `/system_image` and `/vendor_image` cleanly to `/dev/block/mapper/*` in `twrp.flags`.
-  - Bundled live Android 17 `4.19.325-cip136-st20-SouthWest-NG-0.23.0` kernel (`E7T` single DTB), `NVT-ts` wake fix, legacy battery `%`, `ffs.mtp` (`Xiaomi / Redmi Note 6 Pro`), visible Swipe-to-Unlock, `/cust` safe unmap + critical partition locks.
-  - *(Next CI build in `main` adds `36px` readable `credits_box` About screen & DonationAlerts link.)*
+  - Bundled live `4.19.325-cip136-st20-SouthWest-NG-0.23.0` kernel (`E7T` single DTB), `NVT-ts` wake fix, legacy battery `%`, `ffs.mtp` (`Xiaomi / Redmi Note 6 Pro`), visible Swipe-to-Unlock, `/cust` safe unmap, critical partition locks, and `36px` `credits_box` About screen.
 
 ---
 

@@ -42,17 +42,18 @@
 4. **Зависание заставки из-за отсутствующего системного VINTF-манифеста:** в `fox_16.0` отсутствовал `/system/etc/vintf/manifest.xml` (`android.hidl.manager@1.2::IServiceManager/default`), поэтому `hwservicemanager` ставил `hwservicemanager.disabled=true` и останавливался. Добавление `manifest.xml` (`3,402` Б) и `compatibility_matrix.xml` (`71,968` Б) полностью решило зависание.
 5. **Keystore2 SQLite в Android 16/17 + лимит `33 MiB`:** интегрированы `KeystoreInfo::backupDatabase` (`sqlite3_backup`) и `fscrypt_reload_de_keys`, удалён преждевременный `copySqliteDb` из `twrp.cpp`, проведён ELF-аудит и удалены 17 неиспользуемых библиотек (`6,951,488` Б без сжатия, `0` пропущенных символов).
 
-**Проверенные живые метрики (`Build 16`, холодный старт на зашифрованном Android 17 `InfinityX`):**
+**Проверенные живые метрики (`Build 16` / `Build 17` на зашифрованном Android 16 `InfinityX 3.12`):**
 - `ro.orangefox.variant=F2FS-FBEv2`, `twrp.decrypt.done=true`, `twrp.all.users.decrypted=true`, `crypto.ready=1`, `hwservicemanager.ready=true`
 - Активные службы: `hwservicemanager`, `keystore2`, `qseecomd`, `android.hardware.keymaster@3.0-service`, `android.hardware.gatekeeper@1.0-service`
 - `0` строк `^E:` в `/tmp/recovery.log`; `/data/media/0` и `/sdcard/Fox` открыты; `sys.usb.config=mtp,adb`.
-- **Не проверялось:** ввод PIN / графического ключа / пароля и шифрованные прошивки Android 12–16.
+- **Пароль экрана:** проверено на `Build 17` (Recovery запросил пароль, расшифровал `/data` и открыл папки).
+- **Не проверялось:** шифрованные прошивки Android 17 (`SDK 37`) и Android 12–15.
 
 ---
 
 ## 3. Динамические разделы, `lptools` и аудит `fastbootd`
 
-### Замеры реального устройства (`6357460b`, `InfinityX` A17, 64 ГБ)
+### Замеры реального устройства (`6357460b`, `InfinityX 3.12` Android 16, 64 ГБ)
 
 *(Точные размеры логических разделов задаёт текущая прошивка и вариант памяти; цифры приведены как измеренный пример и не универсальны.)*
 

@@ -2,19 +2,19 @@
 <div align="center">
 
 <a href="https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17">
-  <img src="assets/branding/hero_orangefox_r12.jpg" width="820" alt="OrangeFox R12.0 · Xiaomi Redmi Note 6 Pro (tulip) · Дешифрование FBEv2 проверено"/>
+  <img src="assets/branding/hero_orangefox_r12.jpg" width="820" alt="OrangeFox R12.0 · Xiaomi Redmi Note 6 Pro (tulip) · Дешифрование FBEv2"/>
 </a>
 
 # 🦊 OrangeFox R12.0 · Redmi Note 6 Pro (`tulip`)
 
-**Понятный сенсорный Recovery для новичков · Рабочее дешифрование FBEv2 (проверено на Android 17) · Динамические разделы и GSI**
+**Понятный сенсорный Recovery для новичков · Рабочее дешифрование FBEv2 (проверено на Android 16) · Ядро Android 17 и GSI**
 
 <a id="language-switch"></a>
 
 [![English](https://img.shields.io/badge/Language-English-0F766E.svg?style=flat-square)](README.md)
 [![Русский](https://img.shields.io/badge/Язык-Русский-6D28D9.svg?style=flat-square)](README.ru.md)
 
-[![FBEv2](https://img.shields.io/badge/FBEv2_Дешифрование-ПРОВЕРЕНО_(Android_17)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#encryption-fix)
+[![FBEv2](https://img.shields.io/badge/FBEv2_Дешифрование-ПРОВЕРЕНО_(Android_16)-10B981?style=flat-square&logo=shield&logoColor=FFFFFF)](#encryption-fix)
 [![Release](https://img.shields.io/badge/Unofficial_Release-R12.0--A17-0F766E?style=flat-square&logo=github&logoColor=FFFFFF)](https://github.com/Vektor010/OrangeFox-tulip-R12/releases/tag/R12.0-A17)
 [![Device](https://img.shields.io/badge/Устройство-Redmi_Note_6_Pro_(tulip)-D97706?style=flat-square&logo=xiaomi&logoColor=FFFFFF)](#compatibility)
 
@@ -70,7 +70,7 @@
 
 | Возможность | Что это даёт пользователю |
 | :--- | :--- |
-| **Рабочее дешифрование FBEv2** | Память на зашифрованном Android 17 открывается сама — без кракозябр вместо папок, а настройки OrangeFox сохраняются |
+| **Рабочее дешифрование FBEv2** | Память на зашифрованном Android 16 (`InfinityX 3.12`) расшифровывается как без пароля, так и с паролем — без кракозябр, а настройки сохраняются |
 | **Ядро Android 17 (`4.19.325`)** | Плавный экран, рабочий тачскрин (`NVT-ts`), точный процент батареи и передача файлов по USB (`MTP`) |
 | **Динамика + `fastbootd`** | Безопасные пути для прошивки динамических разделов и встроенный режим `fastbootd` для больших GSI |
 | **Защита от кирпича** | Важнейшие разделы `Persist`, `Modem`, `EFS` и загрузчик заблокированы от случайной очистки (при этом `Backup` работает) |
@@ -95,9 +95,10 @@
 
 | Сценарий | Статус | Подробности |
 | :--- | :--- | :--- |
-| **Android 17 (`InfinityX`), штатное шифрование** | 🟢 **ПРОВЕРЕНО** | Проверено на реальном `tulip` при холодном старте (`twrp.decrypt.done=true`, `/data/media/0` открыт, `0` ошибок в `recovery.log`) |
-| **Пароль / PIN / графический ключ на экране** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Патчи для работы с защитой экрана (`Keystore2` снимок и перезагрузка ключей) вшиты, но ждут живого теста от пользователей |
-| **Зашифрованные ROM Android 12–16** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Используется та же криптобаза и защита от понижения патча безопасности, но на A12–A16 пока не тестировалось |
+| **Android 16 (`InfinityX 3.12`), без блокировки экрана** | 🟢 **ПРОВЕРЕНО** | Проверено на реальном `tulip` при холодном старте (`twrp.decrypt.done=true`, `/data/media/0` открыт, `0` ошибок в `recovery.log`) |
+| **Android 16 (`InfinityX 3.12`), с паролем экрана** | 🟢 **ПРОВЕРЕНО** | Проверено на `Build 17`: Recovery запрашивает пароль, расшифровывает `/data` и открывает все папки |
+| **Android 17 (прошивки `SDK 37`)** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Вживую на `SDK 37` ещё не тестировалось (ядро `4.19.325` само по себе работает) |
+| **Зашифрованные ROM Android 12–15** | ⚪ **ЕЩЁ НЕ ПРОВЕРЕНО** | Используется та же криптобаза и защита SPL от понижения, ждём живых отчётов на A12–A15 |
 
 <details>
 <summary>Что делать, если вместо папок всё равно видны случайные символы?</summary>
@@ -128,6 +129,10 @@
 
 <a id="installation"></a>
 ## ⚙️ Пошаговая установка (для новичков)
+
+> [!TIP]
+> **Впервые прошиваете `tulip`?** Во втором проекте автора **[`Vektor010/bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix)** есть подробные шпаргалки и инструкции для новичков:
+> [С чего начать](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/docs/ru/GETTING_STARTED.md) · [Драйверы Windows](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/drivers/README.md) · [Справочник Fastboot](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/docs/ru/FASTBOOT_CHEAT_SHEET.md) · [Устройство разделов (`super`/`cust`)](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/docs/ru/PARTITIONS_EXPLAINED.md) · [Бэкап IMEI/Persist](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/docs/ru/BACKUP_AND_RESTORE.md) · [Гайд по GSI](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/docs/ru/GSI_INSTALLATION.md)
 
 ### 1. Первая установка через ПК (Fastboot)
 
@@ -194,10 +199,12 @@ fastboot flash recovery recovery.img
 <a id="gsi-guide"></a>
 ## 🚀 Инструкция по прошивке GSI
 
+> 📖 *Нужна ещё более простая инструкция по GSI для новичков с драйверами и наглядной схемой разделов? Откройте [Пошаговый гайд по GSI в `bouquet-dynamic-partitions-fix`](https://github.com/Vektor010/bouquet-dynamic-partitions-fix/blob/main/docs/ru/GSI_INSTALLATION.md).*
+
 ### Почему размер `system` на разных прошивках разный?
 
 На `tulip` работают **динамические разделы** (`qti_dynamic_partitions` поверх `system`, `vendor` и `cust`). Текущий размер логического `system` задаёт **установленная сейчас прошивка**:
-- Например, на замеренном `InfinityX` A17 (`64 ГБ`) под `system` было выделено **`~1.33 GiB`**, а **`~2.28 GiB`** оставалось свободными в общем пуле. *(Это пример конкретного ROM, а не постоянное число для всех прошивок и объёмов памяти!)*
+- Например, на замеренном `InfinityX 3.12` (Android 16, `64 ГБ`) под `system` было выделено **`~1.33 GiB`**, а **`~2.28 GiB`** оставалось свободными в общем пуле. *(Это пример конкретного ROM, а не постоянное число для всех прошивок и объёмов памяти!)*
 - Кнопка **`Install Image` в OrangeFox** пишет образ в текущий размер `system` (`<= текущему объёму`), тогда как **`fastbootd`** может динамически расширять `system` для больших GSI.
 
 ### Таблица выбора способа
@@ -338,12 +345,11 @@ fastboot flash system gsi_system.img
 <a id="changelog"></a>
 ## 📝 Список изменений (Changelog)
 
-- **Актуальный релиз (`R12.0-A17` · `F2FS-FBEv2`):**
-  - Запущено автоматическое дешифрование `FBEv2` на холодном старте (проверено на Android 17): QTI криптослужбы, системный VINTF `manifest.xml`, защита от понижения патча безопасности в `prepdecrypt`, снимок `Keystore2` и `fscrypt_reload_de_keys`.
-  - Оптимизирован размер ramdisk под лимит загрузчика `tulip` (`33 MiB`).
+- **Build 17 (`R12.0-A17` · `F2FS-FBEv2`):**
+  - Подтверждено дешифрование `FBEv2` на **Android 16 (`InfinityX 3.12`)** как без блокировки экрана, так и с паролем (QTI криптослужбы, системный VINTF `manifest.xml`, защита от понижения патча безопасности в `prepdecrypt`, снимок `Keystore2` и `fscrypt_reload_de_keys`). *(Android 12–15 и Android 17 пока не тестировались.)*
+  - Удалены 17 лишних библиотек, чтобы ramdisk помещался в лимит `tulip` (`33 MiB`).
   - Исправлены пути `/system_image` и `/vendor_image` на `/dev/block/mapper/*` в `twrp.flags`.
-  - Встроено живое ядро Android 17 `4.19.325-cip136-st20-SouthWest-NG-0.23.0` (единственный DTB `E7T`), фикс пробуждения `NVT-ts`, процента заряда батареи, `ffs.mtp` (`Xiaomi / Redmi Note 6 Pro`), видимый слайдер свайпа и защита критических разделов.
-  - *(В следующей сборке CI из `main` добавится увеличенный шрифт `36px` в «Подробнее» и ссылка DonationAlerts.)*
+  - Встроено живое ядро `4.19.325-cip136-st20-SouthWest-NG-0.23.0` (единственный DTB `E7T`), фикс пробуждения `NVT-ts`, процента заряда батареи, `ffs.mtp` (`Xiaomi / Redmi Note 6 Pro`), видимый слайдер свайпа, защита критических разделов и шрифт `36px` на экране «Подробнее».
 
 ---
 
