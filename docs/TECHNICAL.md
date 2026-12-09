@@ -46,7 +46,7 @@ Five chained failures in `fox_16.0` on `SDM636` had to be resolved for cold-boot
 - `Build 19` (`Android 17`, no screen lock): `ro.build.version.release=17`, `ro.build.version.security_patch=2026-12-01`, `twrp.decrypt.done=true`, `twrp.all.users.decrypted=true`, `keystore.crash_count=0`, `init.svc.keymaster-3-0=running`, readable `/sdcard` & `/sdcard/Fox`, `mmcblk0` scheduler `[mq-deadline]` (`read_ahead_kb=512`, `iostats=0`).
 - `Build 17` (`Android 16`, no lock + password lock): `ro.orangefox.variant=F2FS-FBEv2`, interactive password prompt verified, `0` `^E:` lines in `/tmp/recovery.log`, `sys.usb.config=mtp,adb`.
 - **Untested:** Android 17 PIN/password screen lock on Build 19, and encrypted Android 12–15/16 ROMs specifically on Build 19's `17.0.0 / 2026-12-01` header.
-- **Credits (`FBEv2` & Kernel Upstream):** Special thanks to [`xyz-sundram`](https://github.com/xyz-sundram) ([`@sundramsg`](https://t.me/sundramsg) · [`sundrams-playground`](https://github.com/sundrams-playground)) for sharing the `bouquet` trees, `FBEv2` / `Keystore2` decryption patches, and the `SouthWest-NG 4.19.325` kernel (`pix106` base).
+- **Credits (`FBEv2` & Kernel Upstream):** Special thanks to [`@sundramsg`](https://t.me/sundramsg) for sharing the `bouquet` trees, `FBEv2` / `Keystore2` decryption patches, and the `SouthWest-NG 4.19.325` kernel (`pix106` base).
 
 ---
 

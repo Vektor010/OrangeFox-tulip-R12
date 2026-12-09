@@ -376,7 +376,7 @@ The easiest way to build your own image without local Linux setup is **GitHub Ac
 ## 👥 Credits
 
 - **Maintainer (`OF_MAINTAINER`):** **`Skylake159`** ([`Vektor010`](https://github.com/Vektor010))
-- **Special Thanks (`FBEv2` & Android 17 Encryption):** **[`xyz-sundram`](https://github.com/xyz-sundram)** ([`@sundramsg`](https://t.me/sundramsg) · [`sundrams-playground`](https://github.com/sundrams-playground)) — for generously sharing his `bouquet` trees, Android 17 `FBEv2` / `Keystore2` decryption patches (`ofox-bouquet`), and the [`SouthWest-NG 4.19.325`](https://github.com/sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng) kernel that made decryption work across Android 16 & 17.
+- **Special Thanks (`FBEv2` & Android 17 Encryption):** **[`@sundramsg`](https://t.me/sundramsg)** — for generously sharing his `bouquet` trees, Android 17 `FBEv2` / `Keystore2` decryption patches (`ofox-bouquet`), and the [`SouthWest-NG 4.19.325`](https://github.com/sundrams-playground/android_kernel_xiaomi_sdm660_southwest-ng) kernel that made decryption work across Android 16 & 17.
 - **Support the Project:** **[`donationalerts.com/r/nexcorepc`](https://www.donationalerts.com/r/nexcorepc)**
 - **Upstream Projects:** **OrangeFox Recovery Team** (`fox_16.0`), **TeamWin Recovery Project (`TWRP`)**, and **[`pix106`](https://github.com/pix106)** (`SouthWest-NG 0.23.0` kernel base).
 
